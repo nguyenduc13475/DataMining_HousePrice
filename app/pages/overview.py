@@ -27,7 +27,7 @@ def render():
         ("02", "Hiểu dữ liệu", "Quan sát phân phối giá, thiếu dữ liệu, tương quan và ngoại biên."),
         ("03", "Tiền xử lý", "Tạo đặc trưng và fit biến đổi trong từng fold để tránh leakage."),
         ("04", "Mô hình & đánh giá", "Dùng cùng CV và holdout để so Ridge, RF, ElasticNet, LightGBM."),
-        ("05", "Demo", "Nhập năm biến vào Ridge gọn nhẹ và nhận giá dự đoán tức thì."),
+        ("05", "Demo", "Nhập sáu thuộc tính vào Ridge và nhận giá cùng khoảng dự đoán 95%."),
     ]
     columns = st.columns(len(steps))
     for col, (number, title, body) in zip(columns, steps):
@@ -62,7 +62,7 @@ def render():
             "Dataset là Ames Housing, các giao dịch lịch sử ở Iowa, Hoa Kỳ. "
             "Một số thuộc tính như `yr_sold`, `sale_type`, `sale_condition` có thể chỉ biết sau khi bán. "
             "Vì vậy bốn model 86 feature nghiên cứu giá giao dịch lịch sử, không chứng minh khả năng dự báo trước giao dịch. "
-            "Form demo dùng một Ridge riêng với năm feature pre-sale và có MAE cao hơn; hai thí nghiệm không được nhập chung."
+            "Streamlit có chế độ nhập nhanh Ridge sáu thuộc tính kèm khoảng dự đoán mục tiêu 95%, và chế độ dự báo bằng bốn pipeline nghiên cứu từ mẫu holdout hoặc CSV. GitHub Pages giữ demo năm biến."
         )
 
 

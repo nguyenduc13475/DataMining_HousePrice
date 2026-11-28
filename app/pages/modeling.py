@@ -111,6 +111,19 @@ def render():
         with st.expander("Residual plot từ lần thực nghiệm"):
             figure(residual_figures[model_name], f"Residual analysis · {model_name}")
 
+    if model_name in ("Ridge", "ElasticNet"):
+        import json
+        audit_path = ROOT / "results/audit/model_audit.json"
+        if audit_path.exists():
+            audit = json.loads(audit_path.read_text(encoding="utf-8"))["models"].get(model_name.lower())
+            if audit and "range_guard" in audit:
+                with st.expander("Kiểm tra ngoại suy: train-range guard", expanded=True):
+                    rows = []
+                    for label, result in [("Gốc", audit), ("Giới hạn theo training fold", audit["range_guard"])]:
+                        rows.append({"Cấu hình": label, "CV R²": result["cv_mean"]["r2"], "Fold 3 R²": result["cv"][2]["r2"], "Holdout R²": result["test"]["r2"], "CV MAE (USD)": result["cv_mean"]["mae"]})
+                    st.dataframe(pd.DataFrame(rows), hide_index=True)
+                    st.caption("Thí nghiệm độ nhạy hậu nghiệm: giới hạn từng đặc trưng số theo min–max của training fold, giữ mọi mẫu và cấu hình gốc. Không phải holdout độc lập mới.")
+
     lesson("03_modeling_and_evaluation.md")
     with st.expander("Mở script training đang tạo kết quả này"):
         source = ROOT / MODEL_CODE[model_name]

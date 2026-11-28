@@ -20,16 +20,18 @@ Streamlit sẽ in địa chỉ local (thường là `http://localhost:8501`). D�
 - **Tiền xử lý & Python:** FeatureBuilder, ba preprocessing paths, giải thích leakage và xem source code thật.
 - **Thuật toán & đánh giá:** so sánh metric thực nghiệm, fold variance, hệ số/feature importance và residual plots có sẵn.
 - **Huấn luyện & lưu model:** lấy mẫu theo phân vị giá (hồi quy, không tạo lớp mất cân bằng giả), xem CV/search CSV, fit cấu hình đã chốt trên development, lưu `.pkl`, nạp lại và dự đoán holdout mà không hiển thị giá thật.
-- **Demo nhập liệu:** nhập trực tiếp năm trường. Ridge 5 đặc trưng đã fit được đọc từ JSON và trả kết quả ngay, không cần fit lại.
+- **Demo nhập liệu:** nhập năm biến số và Neighborhood. Ridge được fit và hiệu chuẩn khi mở demo lần đầu, sau đó cache trên server; trả về giá và khoảng dự đoán 95% danh nghĩa.
 
-Tab đánh giá hiển thị kết quả của bốn pipeline 86 feature. Demo nhập liệu dùng model Ridge riêng, giới hạn ở năm feature pre-sale để người dùng có thể khai báo đủ đầu vào. Hai mục đích này được phân biệt rõ; metric của model 5 feature không được gộp vào bảng so sánh 86 feature.
+**Mô hình nghiên cứu (trong trang Demo nhập liệu):** chọn một trong bốn pipeline, chọn mẫu holdout hoặc tải CSV đủ 79 thuộc tính gốc. Pipeline fit lại cấu hình đã chọn trên development khi bấm dự báo, sau đó cache; không tuning lại. Có thể tải CSV mẫu và kết quả. Khoảng dự đoán chỉ thuộc chế độ nhập nhanh.
+
+Tab đánh giá hiển thị kết quả của bốn pipeline 86 feature. Chế độ nhập nhanh dùng model Ridge riêng, sử dụng sáu thuộc tính pre-sale. Metric demo Streamlit không gộp vào bảng so sánh 86 feature. GitHub Pages vẫn dùng Ridge năm biến đọc từ JSON.
 
 ## Giới hạn cần trình bày khi demo
 
 - Holdout là giao dịch lịch sử tại Ames, Iowa; giá bằng USD.
-- Demo dùng năm biến; vị trí và phần lớn chi tiết tài sản không nằm trong form. Đây không phải biểu mẫu định giá đầy đủ.
+- Demo dùng sáu thuộc tính, gồm khu vực Neighborhood nhưng không có tọa độ và phần lớn chi tiết tài sản. Đây không phải biểu mẫu định giá đầy đủ.
 - Dữ liệu có trường thời điểm/điều kiện bán có thể chỉ biết sau giao dịch. Kết quả hiện tại không chứng minh khả năng định giá trước khi bán.
-- Ứng dụng đưa ra dự đoán điểm, chưa xây dựng khoảng tin cậy 95%.
+- Streamlit cung cấp khoảng dự đoán split conformal 95% danh nghĩa, coverage thực nghiệm 92,66% trên holdout. Không phải khoảng tin cậy của kỳ vọng hay bảo đảm riêng cho từng căn nhà.
 - Hệ số và feature importance giải thích mô hình dự báo, không chứng minh quan hệ nhân quả.
 
 ## Triển khai

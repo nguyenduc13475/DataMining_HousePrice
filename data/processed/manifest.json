@@ -9,5 +9,8 @@
   "source_feature_builder": "FeatureBuilder(engineered=True) copied byte-for-byte",
   "processing_level": "rowwise FE only; fold-fitted imputation/encoding/scaling in src/preprocessing.py",
   "test_target_policy": "For final once-only evaluation; do not use for feature selection or tuning",
-  "categorical_missing_policy": "retained at shared FE stage; LightGBM native pathway keeps NaN"
+  "categorical_missing_policy": "retained at shared FE stage; LightGBM native pathway keeps NaN",
+  "source_data_sha256": "65a1cbb89c2b58b11674097135dd04e710df5db726bcfe6ec551de38b44e4911",
+  "source_data_py_sha256": "bdabbd6c905d1d7af4fa16684643a0f675c597f9037b9c44c349353d664506f4",
+  "source_features_py_sha256": "9d2d0c45c98df2154b616dc3128e9d50b3eb78e8fe065b1cab7348c5b713facf"
 }

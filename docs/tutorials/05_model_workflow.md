@@ -100,7 +100,7 @@ loaded_model = joblib.load("models/learnt_ridge.pkl")
 prediction_usd = loaded_model.predict(X_new)[0]
 ```
 
-Trang minh họa nạp `.pkl` và dự đoán một dòng thuộc holdout; giá thật không được hiện trong bước inference. Form demo người dùng nhập là ứng dụng khác, dùng Ridge 5 feature đã đóng gói JSON để chạy ngay trong trình duyệt/Streamlit. Không so sánh trực tiếp demo 5 feature với bốn pipeline nghiên cứu 86 feature.
+Trang minh họa nạp `.pkl` và dự đoán một dòng thuộc holdout; giá thật không được hiện trong bước inference. Form demo Streamlit dùng Ridge sáu thuộc tính với split conformal; GitHub Pages dùng Ridge năm thuộc tính đóng gói JSON. Không gộp metric của hai demo với bốn pipeline nghiên cứu 86 feature.
 
 ## 5. So sánh và đánh giá
 

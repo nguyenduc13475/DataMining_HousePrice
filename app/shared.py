@@ -67,12 +67,6 @@ def load_results():
 
 
 @st.cache_data(show_spinner=False)
-def load_static_model():
-    path = ROOT / "docs" / "model" / "ridge_model.json"
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-@st.cache_data(show_spinner=False)
 def read_csv(relative_path: str):
     return pd.read_csv(ROOT / relative_path)
 

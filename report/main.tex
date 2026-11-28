@@ -3,6 +3,8 @@
 \setmainfont{DejaVu Serif}
 \usepackage[margin=23mm]{geometry}
 \usepackage{graphicx,booktabs,longtable,array,amsmath,hyperref,float}
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
 \title{Bài tập lớn CO3029\\Khai phá Dữ liệu: Dự báo giá nhà trên bộ dữ liệu Ames Housing}
 \author{Nhóm: [Tên thành viên / MSSV cần điền]}
@@ -12,7 +14,7 @@
 \tableofcontents
 \newpage
 \section{Bài toán và phạm vi}
-Sử dụng dữ liệu Ames Housing gồm 2.930 giao dịch, xây dựng mô hình dự báo giá bán (USD). Bản khởi tạo này chỉ ghi nhận phần dữ liệu, EDA và tiền xử lý chung; các thành viên tự huấn luyện, tuning, đánh giá và điền kết quả vào các mục được phân công. Dữ liệu chứa các trường thời điểm/điều kiện bán, nên bài toán mặc định là phân tích giao dịch lịch sử, không tự nhận dự báo giá trước khi giao dịch.
+Sử dụng dữ liệu Ames Housing gồm 2.930 giao dịch, xây dựng mô hình dự báo giá bán (USD). Nghiên cứu so sánh bốn mô hình Ridge, Random Forest, ElasticNet và LightGBM theo giao thức chung. Dữ liệu chứa các trường thời điểm/điều kiện bán, nên bài toán mặc định là phân tích giao dịch lịch sử, không tự nhận dự báo giá trước khi giao dịch.
 \section{Đặc điểm dữ liệu và EDA}
 Sử dụng tập phát triển (2.344 mẫu) để mô tả biến mục tiêu, tỉ lệ thiếu theo cột, tương quan và ngoại biên; 586 mẫu test chỉ dùng sau khi khóa lựa chọn mô hình. Phân phối giá lệch phải nên cần thử \texttt{log1p(SalePrice)} như một giả thuyết mô hình, không áp đặt vào dữ liệu X.
 \begin{figure}[H]\centering\includegraphics[width=.83\linewidth]{figures/price_distribution.png}\caption{Phân phối giá bán, tập phát triển.}\end{figure}
@@ -20,21 +22,27 @@ Sử dụng tập phát triển (2.344 mẫu) để mô tả biến mục tiêu,
 \begin{figure}[H]\centering\includegraphics[width=.83\linewidth]{figures/missing_fraction.png}\caption{Tỉ lệ giá trị thiếu, tập phát triển.}\end{figure}
 \section{Tiền xử lý và kiểm soát leakage}
 \subsection{Nguồn dữ liệu và đặc trưng gốc}
-File \texttt{data/ames.csv}, \texttt{src/data.py} và \texttt{src/features.py} được giữ nguyên từng byte từ ULTRA, có xác thực SHA-256. Chuẩn hóa tên, bỏ mã định danh, giữ 79 predictor gốc, tạo 7 biến dẫn xuất nâng lên 86 cột theo \texttt{FeatureBuilder}.
+File \path{data/ames.csv}, \path{src/data.py} và \path{src/features.py} được giữ nguyên từng byte từ ULTRA, có xác thực SHA-256. Chuẩn hóa tên, bỏ mã định danh, giữ 79 predictor gốc, tạo 7 biến dẫn xuất nâng lên 86 cột theo \texttt{FeatureBuilder}.
 \subsection{Split và cross-validation}
-Train/test: \texttt{train\_test\_split(test\_size=0.2, random\_state=42)}, tương ứng 2.344 và 586 mẫu. Giao thức CV chung: 5-fold, shuffle, random seed 123 theo baseline ULTRA. Dữ liệu đã xuất trong \texttt{data/processed}, giữ missing và categorical để các bước có tham số được fit bên trong training fold.
+Train/test: \texttt{train\_test\_split(test\_size=0.2, random\_state=42)}, tương ứng 2.344 và 586 mẫu. Giao thức CV chung: 5-fold, shuffle, random seed 123 theo baseline ULTRA. Dữ liệu đã xuất trong \path{data/processed}, giữ missing và categorical để các bước có tham số được fit bên trong training fold.
 \subsection{Imputation, encoding và scaling theo thuật toán}
-Với Ridge và ElasticNet: số được điền median + missing indicator và StandardScaler, danh mục điền Unknown rồi OneHotEncoder. Với RandomForest: impute median + missing indicator và OrdinalEncoder, không scale; cách mã hóa ordinal có thể áp đặt thứ tự giả nên phải được kiểm chứng. Với LightGBM: giữ danh mục ở dạng pandas categorical học từ train và giữ missing numeric để mô hình xử lý. Ba factory chưa fit được triển khai trong \texttt{src/preprocessing.py}; việc fit được thực hiện riêng từng fold trong model pipeline.
+Với Ridge và ElasticNet: số được điền median + missing indicator và StandardScaler, danh mục điền Unknown rồi OneHotEncoder. Với RandomForest: impute median + missing indicator và OrdinalEncoder, không scale; cách mã hóa ordinal có thể áp đặt thứ tự giả nên phải được kiểm chứng. Với LightGBM: giữ danh mục ở dạng pandas categorical học từ train và giữ missing numeric để mô hình xử lý. Ba factory chưa fit được triển khai trong \path{src/preprocessing.py}; việc fit được thực hiện riêng từng fold trong model pipeline.
 \subsection{Preview xuất sẵn và nguyên tắc sử dụng}
-Các ma trận số đầy đủ ở \texttt{data/fitted\_previews} được fit \textbf{chỉ trên 2.344 mẫu phát triển}, và dùng để kiểm tra tính đúng đắn. \textbf{Không dùng các file đã fit toàn dev này để đánh giá CV}, vì validation fold sẽ ảnh hưởng tới imputer/encoder/scaler. Trong mỗi fold phải gọi factory và fit mới. Dữ liệu LightGBM dạng native categories cần giữ pandas dtype, bản codes CSV chỉ dùng để kiểm tra.
+Các ma trận số đầy đủ ở \path{data/fitted_previews} được fit \textbf{chỉ trên 2.344 mẫu phát triển}, và dùng để kiểm tra tính đúng đắn. \textbf{Không dùng các file đã fit toàn dev này để đánh giá CV}, vì validation fold sẽ ảnh hưởng tới imputer/encoder/scaler. Trong mỗi fold phải gọi factory và fit mới. Dữ liệu LightGBM dạng native categories cần giữ pandas dtype, bản codes CSV chỉ dùng để kiểm tra.
 \subsection{Ngoại biên}
 Phát hiện ngoại biên sử dụng log giá trên diện tích sống, ngưỡng IQR lấy từ dev; chỉ đánh dấu các mẫu cần rà soát. Không xóa các giao dịch hợp lệ hoặc lọc test dựa trên giá thật. Nếu thành viên thử outlier filtering để cải thiện mô hình, chỉ tính ngưỡng trong training fold và đánh giá validation chưa bị lọc.
 \section{Giao thức báo cáo và đánh giá}
 Các thành viên tự chọn và tuning tham số bằng CV trên tập phát triển, sau đó đánh giá MAE, RMSE, $R^2$ và MAPE trên test theo một giao thức thống nhất. Không dùng các metric của ULTRA cũ để thay cho kết quả nhóm. Không được gọi test đã được nghiên cứu trước đây là holdout độc lập mới.
 \input{member_a.tex}
 \input{member_b.tex}
+\subsection{Kiểm tra bổ sung về ngoại suy}
+Ridge có $R^2$ trung bình CV bằng 0,554 do hai giao dịch Partial rất lớn trong fold 3. Một thí nghiệm độ nhạy hậu nghiệm giữ nguyên cấu hình Ridge, nhưng giới hạn từng đặc trưng số sau FeatureBuilder vào miền min--max học riêng từ training fold, trước imputation và scaling. Không loại mẫu và không dùng nhãn validation để xác định giới hạn. Kết quả CV $R^2$ trung bình đạt 0,877, fold 3 đạt 0,660; holdout $R^2$ vẫn xấp xỉ 0,879. ElasticNet cũng cải thiện CV $R^2$ từ 0,610 lên 0,871, fold 3 từ $-0{,}707$ lên 0,602; holdout vẫn xấp xỉ 0,873. Đây là kiểm tra bổ sung, không thay thế các kết quả gốc và không phải đánh giá độc lập mới. Mã tái lập: \path{scripts/audit_models.py}.
 \section{Tích hợp và giao diện}
-Đây là placeholder tích hợp: sau khi thành viên bàn giao model có thể nạp và dự đoán, thiết kế giao diện nhập các thuộc tính thật sự biết được của nhà. Không dùng dữ liệu từ hàng mẫu ẩn làm trường đầu vào. Bộ biến cho demo pre-sale phải được xác định lại và kiểm chứng riêng.
+Ứng dụng Streamlit sử dụng một mô hình Ridge riêng với diện tích sinh hoạt, chất lượng hoàn thiện, số phòng ngủ, số phòng tắm đầy đủ, năm xây dựng và khu vực Neighborhood. Biến khu vực được mã hóa one-hot, không giả định thứ tự hay tọa độ địa lý. Mô hình này không đồng nhất với bốn pipeline nghiên cứu 86 đặc trưng. GitHub Pages giữ phiên bản Ridge năm biến.
+
+Tập phát triển được chia thành tập fit (1.875 mẫu) và tập hiệu chuẩn (469 mẫu) với seed 2026. Các tham số tiền xử lý và Ridge được học trên tập fit; alpha được chọn bằng 5-fold CV theo MAE. Sau khi cố định mô hình, tính các sai số tuyệt đối $r_i=|y_i-\hat y_i|$ trên tập hiệu chuẩn. Gọi $q$ là sai số thứ $\lceil 0.95(n+1)\rceil$ trong dãy tăng dần gồm $n$ sai số. Khoảng dự đoán cho giá $\hat y$ là $[\max(0,\hat y-q),\hat y+q]$. Split conformal có bảo đảm độ bao phủ biên dưới giả thiết exchangeability, không bảo đảm riêng cho từng căn nhà. Tập holdout 586 mẫu chỉ dùng đánh giá sai số, tỷ lệ bao phủ và độ rộng khoảng.
+
+\textbf{Kết quả ứng dụng:} trên 586 mẫu holdout, MAE = 21.914 USD, RMSE = 37.254 USD, $R^2=0{,}8269$, MAPE = 11,68\%, coverage = 92,66\% và độ rộng khoảng trung bình = 108.921 USD. Mức 95\% là danh nghĩa, không phải coverage quan sát. Không dùng khoảng này để định giá thị trường hiện tại.
 \section{Tài liệu và công bố AI}
 \textbf{[Cần nhóm tự điền]}: Trích dẫn Ames Housing, scikit-learn và LightGBM theo các nguồn nhóm thực sự sử dụng; ghi rõ AI hỗ trợ phần nào, phần nào thành viên tự kiểm chứng và tự viết. Không nộp khung placeholder như báo cáo hoàn tất.
 \end{document}

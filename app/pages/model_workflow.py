@@ -8,8 +8,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
-from sklearn.compose import TransformedTargetRegressor
-from sklearn.pipeline import Pipeline
+from src.research_demo import make_frozen_model
 
 from app.shared import (
     MODELS, ROOT, currency, explainability_data, lesson, load_data,
@@ -27,44 +26,6 @@ ARTIFACT_DIR = ROOT / "models"
 def artifact_path(name: str):
     slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
     return ARTIFACT_DIR / f"learnt_{slug}.pkl"
-
-
-def make_frozen_model(name: str, payload: dict):
-    """Rebuild the selected pipeline with the hyperparameters already chosen by CV."""
-    from sklearn.ensemble import RandomForestRegressor
-    from sklearn.linear_model import ElasticNet, Ridge
-
-    from src.preprocessing import (
-        make_lightgbm_preprocessor,
-        make_linear_preprocessor,
-        make_tree_preprocessor,
-    )
-
-    params = payload["best_params"].copy()
-    target_transform = params.pop("target_transform", "identity")
-    if name == "Ridge":
-        estimator = Ridge(alpha=float(params["alpha"]))
-        preprocessor = make_linear_preprocessor()
-    elif name == "Random Forest":
-        estimator = RandomForestRegressor(**params, random_state=42, n_jobs=1)
-        preprocessor = make_tree_preprocessor()
-    elif name == "ElasticNet":
-        estimator = ElasticNet(**params, random_state=42)
-        preprocessor = make_linear_preprocessor()
-    elif name == "LightGBM":
-        from lightgbm import LGBMRegressor
-
-        estimator = LGBMRegressor(**params, random_state=42, verbosity=-1, n_jobs=-1)
-        preprocessor = make_lightgbm_preprocessor()
-    else:
-        raise ValueError(f"Unknown model: {name}")
-
-    pipeline = Pipeline([("preprocess", preprocessor), ("estimator", estimator)])
-    if target_transform == "log1p":
-        return TransformedTargetRegressor(
-            regressor=pipeline, func=np.log1p, inverse_func=np.expm1, check_inverse=False
-        )
-    return TransformedTargetRegressor(regressor=pipeline, check_inverse=False)
 
 
 def load_tuning_frame(name: str):

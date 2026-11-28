@@ -1,33 +1,15 @@
-# 04 · Demo nhập liệu và biến mô hình thành ứng dụng
+# 04 · Demo định giá và độ bất định
 
-## Vì sao demo dùng Ridge 5 feature?
+Chế độ nhập nhanh của Streamlit sử dụng Ridge riêng với năm biến số và Neighborhood (one-hot). Các thuộc tính này có thể biết trước giao dịch. GitHub Pages vẫn chạy Ridge 5 biến cũ. Hai demo không dùng metric của các pipeline 86 feature.
 
-Bảng nghiên cứu so sánh bốn pipeline 86 feature; việc yêu cầu người dùng nhập đầy đủ hàng chục thuộc tính sẽ khó dùng. Vì vậy form demo dùng một thí nghiệm Ridge riêng với năm biến numeric có thể khai báo trực tiếp: `gr_liv_area`, `overall_qual`, `bedroom_abvgr`, `full_bath`, `year_built`. Metric form phải đọc từ `docs/model/ridge_model.json`, không lấy từ Ridge 86 feature.
+Development được chia tiếp 80/20 (seed 2026). Chỉ phần fit được dùng cho 5-fold GridSearchCV theo MAE, imputation, scaling, one-hot và fit Ridge trên log1p giá. Phần calibration chỉ dùng để tính sai số tuyệt đối trên USD. Với n sai số, lấy phần tử thứ ceil((n+1)*0.95) theo thứ tự tăng dần làm q. Khoảng dự đoán là [max(0, prediction-q), prediction+q]. Holdout giữ nguyên 586 mẫu, dùng đo MAE, RMSE, R², MAPE, coverage và độ rộng trung bình, không dùng chọn alpha hoặc q.
 
-## Phép tính phía ứng dụng
+Đây là split conformal với bảo đảm coverage biên dưới giả thiết exchangeability, không bảo đảm 95% cho từng khu vực hay từng căn nhà. Khoảng có độ rộng gần cố định, có thể chưa phù hợp với nhà đắt tiền; không sử dụng cho giá hiện tại. Neighborhood là proxy vị trí có sẵn, không giả lập tọa độ hoặc khoảng cách tới trung tâm.
 
-```python
-z = intercept
-for feature, coefficient in zip(features, coefficients):
-    z += coefficient * (value - feature["mean"]) / feature["scale"]
-price_usd = max(0, expm1(z))
-```
+Chạy `python scripts/evaluate_demo_interval.py` để kiểm tra kết quả thực tế; chạy `python -m streamlit run app/streamlit_app.py` để mở ứng dụng. Model được cache trong phiên server, không train lại mỗi lần nhập liệu.
 
-Đây là phép tính giống mô hình Ridge đã fit: chuẩn hóa từng giá trị bằng thống kê development, cộng hệ số trên target `log1p`, rồi đổi ngược về USD. JSON giữ hệ số, mean, scale, alpha và metric; không cần train lại khi người dùng bấm nút.
+Kết quả chạy thực tế: R² = 0.8269, MAE = 21,914 USD, RMSE = 37,254 USD, MAPE = 11.68%, coverage = 92.66%, độ rộng trung bình = 108,921 USD. Không hiệu chỉnh q theo holdout.
 
-## Dùng ứng dụng
+## Chế độ mô hình nghiên cứu
 
-```powershell
-python -m pip install -r requirements.txt
-python -m streamlit run app\streamlit_app.py
-```
-
-1. Nhập năm thuộc tính và bấm **Ước lượng giá lịch sử**.
-2. Xem dự đoán điểm, MAE holdout của model demo, đóng góp toán học và cảnh báo ngoại suy nếu đầu vào nằm ngoài vùng phát triển thường gặp.
-3. Thử thay đổi từng biến để quan sát mô hình phản ứng ra sao. Đây là tương tác với model, không chứng minh quan hệ nhân quả.
-
-Không có khoảng tin cậy 95% hoặc khuyến nghị mua/bán. Đây là dữ liệu lịch sử Ames, Iowa, không phải thẩm định giá hiện tại hay thị trường Việt Nam.
-
-## Localhost và GitHub Pages
-
-Localhost phục vụ app Python trên máy đang chạy Streamlit. GitHub Pages chỉ phục vụ tài nguyên tĩnh nên không host trực tiếp server Streamlit. Muốn người khác dùng form, deploy app lên dịch vụ chạy Streamlit/Python rồi liên kết từ trang GitHub Pages sang địa chỉ app đó.
+Chọn Ridge, Random Forest, ElasticNet hoặc LightGBM; dự báo trực tiếp một mẫu holdout hoặc CSV đủ các thuộc tính gốc. Cấu hình CV đã lưu được fit lại trên development và cache. Pipeline tự tạo đặc trưng dẫn xuất. Không sử dụng khoảng dự đoán của chế độ nhập nhanh cho các mô hình này.

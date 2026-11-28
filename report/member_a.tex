@@ -23,7 +23,7 @@ Ridge tối thiểu hóa tổng bình phương sai số cùng regularization L2:
   \alpha\sum_j\beta_j^2\right\}.
 \]
 Tham số \(\alpha\) được chọn bằng GridSearchCV trên lưới ghi trong
-\texttt{results/member\_a/ridge\_metrics.json}. Đầu vào số được điền median,
+\path{results/member_a/ridge_metrics.json}. Đầu vào số được điền median,
 bổ sung missing indicators và chuẩn hóa; biến danh mục điền \texttt{Unknown} rồi
 one-hot encode. Thử nghiệm so sánh target \(\log(1+SalePrice)\) với target USD
 identity; dự đoán được nghịch biến đổi về USD trước khi tính metric. Chính sách
@@ -32,7 +32,7 @@ chọn giữ log nếu identity không tốt hơn CV MAE quá 1\%.
 Trên lưới hiện tại, cấu hình tốt nhất là \(\alpha=0.0464\) với target log1p.
 CV MAE = 15.165 USD (SD 3.515), holdout MAE = 14.253 USD, RMSE = 31.101 USD,
 \(R^2=0.879\), MAPE = 7.84\%. Các giá trị được lấy từ
-\texttt{results/member\_a/ridge\_metrics.json}; kết quả có thể thay đổi khi code,
+\path{results/member_a/ridge_metrics.json}; kết quả có thể thay đổi khi code,
 thư viện hoặc dữ liệu thay đổi.
 
 Top hệ số theo trị tuyệt đối được lưu trong metrics JSON. Vì đặc trưng số đã
@@ -54,7 +54,7 @@ Best configuration: 800 cây, max depth 20, min samples split 5, min samples lea
 2, max features 0.5, không giới hạn max samples; target identity được chọn khi
 so sánh tại cấu hình này. CV MAE = 15.482 USD (SD 1.445), holdout MAE = 14.813
 USD, RMSE = 25.139 USD, \(R^2=0.921\), MAPE = 8.07\%. Nguồn là
-\texttt{results/member\_a/random\_forest\_metrics.json}.
+\path{results/member_a/random_forest_metrics.json}.
 
 Top impurity importance được xuất để mô tả mô hình. Đây là thước đo phụ thuộc
 cấu trúc cây và có thể thiên lệch về biến nhiều mức; không diễn giải nó như tác
@@ -64,14 +64,14 @@ không có ý nghĩa, là một hạn chế của preprocessing hiện tại.
 \subsection{So sánh, giới hạn và tái lập}
 
 \begin{table}[H]\centering
-\begin{tabular}{lrrrr}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrr}
 \toprule
 Mô hình & CV MAE (USD) & Holdout MAE (USD) & Holdout RMSE (USD) & Holdout $R^2$ \\
 \midrule
 Ridge & 15.165 $\pm$ 3.515 & 14.253 & 31.101 & 0.879 \\
 Random Forest & 15.482 $\pm$ 1.445 & 14.813 & 25.139 & 0.921 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Kết quả USD; CV trình bày mean $\pm$ SD giữa 5 fold.}
 \end{table}
 
@@ -83,9 +83,9 @@ pre-sale phải định nghĩa lại tập đặc trưng và chạy thí nghiệ
 khác gồm một thành phố, holdout đơn lẻ, ordinal encoding ở Random Forest và
 importance không mang ý nghĩa nhân quả.
 
-\textbf{Tái lập:} chạy \texttt{python members/member\_a/train\_ridge.py} và
-\texttt{python members/member\_a/train\_random\_forest.py}. Mã nguồn tạo metrics,
-bảng CV và fitted pipeline dưới \texttt{results/member\_a/}. Sinh viên cần xem
+\textbf{Tái lập:} chạy \path{python members/member_a/train_ridge.py} và
+\path{python members/member_a/train_random_forest.py}. Mã nguồn tạo metrics,
+bảng CV và fitted pipeline dưới \path{results/member_a/}. Sinh viên cần xem
 phân phối residual và các đặc trưng hàng đầu, xác nhận kết quả trên môi trường
 của mình, rồi hoàn thiện phần diễn giải và khai báo hỗ trợ AI.
 

@@ -1,7 +1,0 @@
-{
-  "file": "data/ames.csv",
-  "rows": 2930,
-  "sha256": "65a1cbb89c2b58b11674097135dd04e710df5db726bcfe6ec551de38b44e4911",
-  "source": "AmesHousing.csv supplied by the user; original full Ames dataset; property sale prices are historic USD",
-  "use": "For Ames case study and educational reproduction only"
-}
