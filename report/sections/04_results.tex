@@ -1,4 +1,8 @@
+% Bản vá trình bày: chỉ sử dụng số liệu đã lưu trong data/eda và results/research.
+% Không huấn luyện lại hoặc thay đổi quy trình đánh giá.
 \section{Kết quả và thảo luận}
+Phần này lần lượt trình bày đặc điểm dữ liệu, kết quả lựa chọn mô hình và những trường hợp dự báo còn hạn chế. Các phân tích EDA và lựa chọn cấu hình sử dụng tập development; tập holdout chỉ được dùng để đánh giá sau khi đã chọn cấu hình. Toàn bộ số liệu được lấy từ các kết quả thực nghiệm đã lưu.
+
 \subsection{Phân tích khám phá dữ liệu (EDA)}
 Phân tích được thực hiện trên 2.344 giao dịch thuộc tập development để tìm hiểu phân phối giá bán, các thuộc tính liên quan đến giá và những vấn đề dữ liệu ảnh hưởng đến quá trình huấn luyện.
 
@@ -12,6 +16,16 @@ Một nửa số giao dịch có giá nằm trong khoảng từ 129.000 đến 2
 Trong các thuộc tính số, chất lượng tổng thể (OverallQual) và diện tích sinh hoạt (GrLivArea) có hệ số tương quan Pearson với giá lần lượt là 0,795 và 0,698. Hình~\ref{fig:result-area} cho thấy giá thường tăng theo diện tích, nhưng những căn nhà có diện tích tương đương vẫn có thể có giá rất khác nhau. Vì vậy, diện tích không đủ để định giá nếu không xét thêm chất lượng, vị trí và các thuộc tính khác.
 
 \begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/area_price.png}\caption{Diện tích sinh hoạt và giá bán.}\label{fig:result-area}\end{figure}
+
+Để làm rõ vai trò của chất lượng và vị trí, Hình~\ref{fig:eda-groups} trình bày trung vị giá theo từng nhóm trên development. Với các mức chất lượng 5, 6, 7 và 8, trung vị giá lần lượt là 133.000, 160.000, 200.000 và 263.550 USD. Hai mức 5 và 6 chiếm 1.288/2.344 giao dịch (54,95\%), trong khi mức 10 chỉ có 22 mẫu. Vì vậy, xu hướng ở các mức chất lượng hiếm có ít dữ liệu hỗ trợ hơn.
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figures/results_eda_groups.png}
+\caption{Trung vị giá theo chất lượng và khu vực trên development. Các số trên hình (a) và ký hiệu $n$ trên hình (b) biểu diễn số mẫu trong nhóm.}
+\label{fig:eda-groups}
+\end{figure}
+
+Trong tám khu vực có nhiều giao dịch nhất, trung vị giá ở NridgHt đạt 316.000 USD, cao hơn khoảng 2,65 lần OldTown (119.164 USD). Kết quả này cho thấy thuộc tính khu vực mang thông tin mà diện tích đơn lẻ chưa thể hiện hết. Tuy nhiên, đây là so sánh mô tả giữa các nhóm có thể khác nhau về chất lượng, diện tích và tuổi nhà, chưa tách riêng ảnh hưởng của vị trí đến giá bán.
 
 Một vấn đề khác là các giá trị thiếu tập trung ở những thuộc tính mô tả tiện ích ít phổ biến, chẳng hạn chất lượng hồ bơi (PoolQC, 99,49\%), tiện ích phụ (MiscFeature, 95,99\%) và loại hẻm tiếp cận (Alley, 93,09\%). Giá trị thiếu ở các cột này có thể phản ánh việc căn nhà không có tiện ích tương ứng, thay vì lỗi thu thập dữ liệu. Do đó, nhóm không loại bỏ toàn bộ các giao dịch hoặc thuộc tính chỉ dựa vào tỷ lệ thiếu.
 
@@ -50,6 +64,24 @@ Trên holdout, LightGBM tiếp tục dẫn đầu cả bốn độ đo: sai lệ
 
 \begin{figure}[H]\centering\includegraphics[width=.82\linewidth]{figures/model_comparison.png}\caption{So sánh MAE trên holdout.}\end{figure}
 
+\paragraph*{Chênh lệch giữa sai số huấn luyện và đánh giá.}
+
+Bảng~\ref{tab:train-cv-gap} bổ sung sai số khi dự báo lại chính tập development sau khi huấn luyện mô hình cuối cùng. Cột này phản ánh mức độ khớp dữ liệu đã học; CV MAE phản ánh sai số trên các fold không tham gia huấn luyện mô hình tương ứng.
+
+\begin{table}[H]\centering
+\caption{MAE huấn luyện, CV và thời gian thực nghiệm đã ghi nhận.}\label{tab:train-cv-gap}
+\small\begin{tabular}{lrrr}\toprule
+Mô hình & Train MAE (USD) & CV MAE (USD) & Tổng thời gian (s) \\\midrule
+Ridge & 11.092 & 14.635 & 22,82 \\
+ElasticNet & 12.383 & 14.770 & 102,64 \\
+Random Forest & 8.398 & 15.325 & 1.213,18 \\
+LightGBM & 4.767 & 13.591 & 494,64 \\\bottomrule
+\end{tabular}\end{table}
+
+LightGBM có chênh lệch train--CV lớn nhất (khoảng 8.824 USD), nhưng vẫn đạt CV MAE thấp nhất. Ngược lại, ElasticNet có chênh lệch nhỏ hơn nhưng sai số CV cao hơn. Do đó, mức độ khớp tập huấn luyện hoặc độ lớn chênh lệch này, xét riêng lẻ, chưa đủ để chọn mô hình. Hai cột cũng sử dụng kích thước tập huấn luyện khác nhau: mô hình cuối được học trên toàn bộ development, còn mỗi mô hình CV chỉ học trên bốn fold.
+
+Thời gian trong bảng bao gồm tìm kiếm cấu hình, các khảo sát bổ sung và huấn luyện cuối, không phải độ trễ dự báo trên ứng dụng. Ridge có tổng thời gian ngắn nhất; Random Forest dài nhất trong lần chạy đã ghi nhận. Do số cấu hình và khối lượng tính toán khác nhau, các số liệu này chỉ mô tả chi phí của quy trình thực nghiệm hiện tại, không phải phép so sánh tốc độ thuật toán với cùng ngân sách.
+
 \subsection{Ảnh hưởng của xây dựng đặc trưng và biến đổi giá bán}
 Để khảo sát đóng góp của các đặc trưng bổ sung, nhóm so sánh ba phương án xây dựng đặc trưng trên cùng các fold, giữ nguyên siêu tham số mô hình và cách biến đổi giá bán đã chọn.
 
@@ -60,13 +92,13 @@ Random Forest & 16.045 & 15.606 & 15.325 \\
 LightGBM & 13.842 & 13.778 & 13.591 \\
 \bottomrule\end{tabular}\end{table}
 
-So với việc chỉ dùng thuộc tính gốc (\texttt{none}), phương án \texttt{nonlinear} giảm MAE của Ridge từ 15.720 xuống 14.635 USD và của ElasticNet từ 15.552 xuống 14.770 USD. Bổ sung toàn bộ đặc trưng lại làm MAE của Ridge tăng lên 16.292 USD, trong khi ElasticNet gần như không thay đổi. Ngược lại, Random Forest và LightGBM đạt MAE thấp nhất với \texttt{all}. Như vậy, bổ sung nhiều đặc trưng không mặc nhiên cải thiện dự báo; hiệu quả phụ thuộc vào mô hình sử dụng chúng.
+So với việc chỉ dùng thuộc tính gốc (\texttt{none}), phương án \texttt{nonlinear} giảm MAE của Ridge từ 15.720 xuống 14.635 USD và của ElasticNet từ 15.552 xuống 14.770 USD. Bổ sung toàn bộ đặc trưng lại làm MAE của Ridge tăng lên 16.292 USD, trong khi ElasticNet gần như không thay đổi. Ngược lại, Random Forest và LightGBM đạt MAE thấp nhất với \texttt{all}. Như vậy, bổ sung nhiều đặc trưng không mặc nhiên cải thiện dự báo; hiệu quả phụ thuộc vào mô hình sử dụng chúng. Các kết luận này áp dụng tại cấu hình được giữ cố định trong phép khảo sát. Khi chọn lại alpha cho Ridge với \texttt{all}, kết quả tìm kiếm đã lưu đạt CV MAE 14.929 USD, thay vì 16.292 USD; tuy vậy, vẫn cao hơn phương án \texttt{nonlinear} đã chọn. Điều này cho thấy xây dựng đặc trưng và mức regularization có liên hệ với nhau.
 
 Tiếp theo, nhóm so sánh việc huấn luyện trực tiếp trên giá bán (Identity) với huấn luyện trên logarit giá bán (Log). Sai số trong cả hai trường hợp đều được tính sau khi chuyển dự báo về USD.
 
 \begin{table}[H]\centering\caption{CV MAE khi so sánh thang mục tiêu (USD)}\begin{tabular}{lrr}\toprule Mô hình & Identity & Log\\\midrule Ridge &15.661&14.635\\ ElasticNet&16.589&14.770\\ Random Forest&15.325&15.428\\ LightGBM&13.894&13.591\\\bottomrule\end{tabular}\end{table}
 
-Biến đổi logarit giảm MAE ở Ridge, ElasticNet và LightGBM, nhưng không cải thiện Random Forest. Đối với ElasticNet, regularization được lựa chọn lại theo từng thang mục tiêu vì độ lớn của biến mục tiêu thay đổi. Kết quả ủng hộ việc khảo sát cách biểu diễn giá bán cho từng mô hình thay vì áp dụng một phương án chung. Tuy nhiên, MAE giảm không đồng nghĩa với mọi độ đo đều được cải thiện.
+Biến đổi logarit giảm MAE ở Ridge, ElasticNet và LightGBM, nhưng không cải thiện Random Forest. Đối với ElasticNet, regularization được lựa chọn lại theo từng thang mục tiêu vì độ lớn của biến mục tiêu thay đổi. Kết quả ủng hộ việc khảo sát cách biểu diễn giá bán cho từng mô hình thay vì áp dụng một phương án chung. Tuy nhiên, MAE giảm không đồng nghĩa với mọi độ đo đều được cải thiện. Chẳng hạn, với Ridge, chuyển từ Identity sang Log giảm CV MAE từ 15.661 xuống 14.635 USD nhưng làm CV RMSE tăng từ 29.106 lên 33.859 USD. Cách biểu diễn được chọn phù hợp với tiêu chí MAE đã đặt ra, song vẫn có thể tạo ra một số dự báo lệch lớn.
 
 \subsection{Phân tích sai số và độ nhạy}
 
@@ -83,7 +115,19 @@ Trong biểu đồ bên trái, phần lớn các điểm nằm gần đường c
 
 Sự tồn tại của các giao dịch có sai số lớn đặt ra vấn đề về mức độ ảnh hưởng của từng giao dịch đến kết quả đánh giá và thứ hạng giữa các mô hình.
 
+\paragraph*{Độ ổn định giữa các fold.}
+
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figures/results_cv_folds.png}
+\caption{MAE và RMSE trên năm fold dùng chung giữa các mô hình.}
+\label{fig:cv-folds}
+\end{figure}
+
+Hình~\ref{fig:cv-folds} cho thấy LightGBM có MAE thấp nhất ở bốn trong năm fold; ở fold 5, Ridge đạt MAE thấp hơn. Đỉnh RMSE ở fold 3 xuất hiện ở cả bốn mô hình, nhưng rõ nhất với hai mô hình tuyến tính. Vì vậy, chỉ nhìn vào một giá trị trung bình sẽ che khuất sự khác biệt về mức dao động giữa các lần đánh giá.
+
 Mặc dù Ridge và ElasticNet có MAE tương đối thấp, kết quả CV của chúng có $R^2$ thấp hơn đáng kể so với LightGBM. Cụ thể, tại fold thứ ba, RMSE của Ridge và ElasticNet lần lượt khoảng 91.453 và 88.227 USD, cao hơn nhiều so với các fold còn lại. Điều này giải thích vì sao trung bình RMSE của hai mô hình cao dù MAE không chênh lệch lớn. RMSE nhạy với sai số lớn hơn MAE do bình phương sai số trước khi lấy trung bình.
+
+\paragraph*{Độ nhạy với giao dịch khác biệt.}
 
 Trên holdout, một giao dịch đặc biệt có diện tích sinh hoạt 4.676 ft$^2$ nhưng giá bán chỉ 184.750 USD, với SaleCondition là Partial. Ridge dự báo 757.866 USD, còn LightGBM dự báo 282.867 USD. Cả hai đều dự báo cao hơn thực tế, nhưng sai số của Ridge lớn hơn nhiều. Không có đủ bằng chứng để kết luận giao dịch này bị ghi sai, nên nó vẫn được giữ trong kết quả đánh giá chính.
 
@@ -92,6 +136,31 @@ Trên holdout, một giao dịch đặc biệt có diện tích sinh hoạt 4.67
 \begin{table}[H]\centering\caption{Phân tích hậu kiểm khi bỏ một mẫu có diện tích trên 4.000 ft$^2$ (USD)}\begin{tabular}{lrr}\toprule Mô hình & MAE (585 mẫu) & RMSE (585 mẫu)\\\midrule Ridge &12.944&19.725\\ ElasticNet&14.121&23.237\\ Random Forest&14.576&23.969\\ LightGBM&13.210&20.924\\\bottomrule\end{tabular}\end{table}
 
 Sau khi bỏ mẫu này, MAE của Ridge giảm xuống 12.944 USD và thấp hơn LightGBM (13.210 USD). RMSE của Ridge cũng giảm mạnh. Để đánh giá liệu sự chênh lệch MAE giữa Ridge và LightGBM có đủ rõ ràng hay không, phương pháp Bootstrap được thực hiện 5.000 lần bằng cách lấy mẫu có hoàn lại từ 586 giao dịch trong tập kiểm thử. Tại mỗi lần lấy mẫu, MAE của hai mô hình được tính trên cùng tập giao dịch. Khoảng tin cậy 95\% của chênh lệch MAE giữa Ridge và LightGBM thu được từ $-1.016$ đến $2.645$ USD. Do khoảng này chứa giá trị 0, chưa đủ bằng chứng thống kê để khẳng định mô hình nào có MAE thấp hơn. Tuy nhiên, LightGBM vẫn được lựa chọn làm mô hình chính vì đạt MAE trung bình thấp nhất trong quá trình cross-validation, theo tiêu chí lựa chọn mô hình đã xác định trước khi đánh giá trên tập kiểm thử.
+
+Bảng~\ref{tab:paired-bootstrap} mở rộng phép so sánh Bootstrap sang ElasticNet và Random Forest. Chênh lệch dương nghĩa là mô hình được so sánh có MAE cao hơn LightGBM. Hai khoảng tương ứng với ElasticNet và Random Forest đều nằm phía trên 0, trong khi khoảng của Ridge cắt qua 0. Kết quả hỗ trợ lợi thế của LightGBM trước hai mô hình này trên mẫu đánh giá hiện tại, nhưng chưa cho phép khẳng định lợi thế tương tự trước Ridge. Đây là các khoảng riêng cho từng cặp, chưa hiệu chỉnh cho nhiều phép so sánh.
+
+\begin{table}[H]\centering
+\caption{Chênh lệch MAE so với LightGBM và khoảng Bootstrap 95\% trên toàn bộ holdout (USD).}\label{tab:paired-bootstrap}
+\small\begin{tabular}{lrr}\toprule
+Mô hình & Chênh lệch MAE & Khoảng Bootstrap 95\% \\\midrule
+Ridge & 545 & $[-1.016;\ 2.645]$ \\
+ElasticNet & 1.327 & $[210;\ 2.642]$ \\
+Random Forest & 1.638 & $[674;\ 2.677]$ \\\bottomrule
+\end{tabular}\end{table}
+
+\paragraph*{Sai số theo khu vực và năm giao dịch.}
+
+MAE tổng thể còn che khuất sự khác biệt giữa các nhóm nhà. Hình~\ref{fig:area-errors} trình bày tất cả 18 khu vực có ít nhất 10 mẫu holdout trong kết quả đã lưu; đường đứt nét là MAE trên toàn bộ 586 mẫu, bao gồm cả các khu vực ít mẫu không hiển thị.
+
+\begin{figure}[H]
+\centering\includegraphics[width=.94\linewidth]{figures/results_neighborhood_errors.png}
+\caption{MAE của LightGBM theo khu vực trên holdout; $n$ là số giao dịch được đánh giá.}
+\label{fig:area-errors}
+\end{figure}
+
+Tại NAmes, MAE khoảng 8.368 USD trên 76 mẫu; tại NridgHt, con số này là 31.697 USD trên 45 mẫu. NridgHt cũng có trung vị giá cao trên development, nên sai số tuyệt đối lớn có thể đi cùng mức giá lớn; chỉ từ MAE chưa thể kết luận sai số tương đối ở khu vực này cao hơn. Crawfor có MAE lớn nhất trong các nhóm được hiển thị (35.062 USD), nhưng chỉ gồm 14 mẫu, do đó kết quả dễ chịu ảnh hưởng của một số giao dịch khác biệt. Các nhóm này được dùng để mô tả giới hạn của mô hình, không để điều chỉnh lại cấu hình theo holdout.
+
+Khi chia theo năm giao dịch, MAE dao động từ 11.952 USD năm 2010 (72 mẫu) đến 15.461 USD năm 2009 (116 mẫu). Đây là kết quả của các nhóm năm trong phép chia ngẫu nhiên hiện tại; vì dữ liệu huấn luyện và kiểm thử cùng trải trên giai đoạn 2006--2010, kết quả chưa đánh giá khả năng dự báo cho những năm tương lai.
 
 \subsection{Diễn giải mô hình LightGBM}
 
@@ -106,7 +175,9 @@ Sau khi bỏ mẫu này, MAE của Ridge giảm xuống 12.944 USD và thấp h�
 
 Đặc trưng tích giữa chất lượng tổng thể và diện tích sinh hoạt (\texttt{quality\_x\_living\_area}) chiếm 51,56\% tổng gain, vượt xa đặc trưng đứng thứ hai là chất lượng tổng thể (7,70\%). Kết quả này phù hợp với quan sát từ EDA rằng cả chất lượng và diện tích đều có tương quan mạnh với giá bán. Khu vực (\texttt{neighborhood}) đứng thứ ba với 7,37\% tổng gain, cho thấy mô hình khai thác được thông tin vị trí dù không có tọa độ địa lý.
 
-Năm đặc trưng đứng đầu chiếm 75,72\% tổng gain, cho thấy mức cải thiện hàm mục tiêu tập trung chủ yếu vào một số ít đặc trưng. Tuy nhiên, gain thấp không đồng nghĩa với việc đặc trưng tương ứng có thể bị loại bỏ mà không ảnh hưởng đến độ chính xác dự báo.
+Năm đặc trưng đứng đầu chiếm 75,72\% tổng gain, cho thấy mức cải thiện hàm mục tiêu tập trung chủ yếu vào một số ít đặc trưng. Tuy nhiên, 51,56\% gain không có nghĩa là đặc trưng tích giải thích 51,56\% giá bán hoặc làm giảm sai số kiểm thử tương ứng. Đặc trưng tích, chất lượng và diện tích mang thông tin liên quan nhau nên mức gain còn phụ thuộc cách mô hình lựa chọn phép chia. Gain thấp cũng không đồng nghĩa với việc có thể loại bỏ đặc trưng mà không ảnh hưởng đến dự báo.
+
+Kết quả này có điểm tương đồng với Random Forest: đặc trưng tích chất lượng--diện tích cũng đứng đầu, chiếm 11,63\% tổng độ quan trọng theo giảm độ hỗn tạp. Hai tỷ lệ không được so sánh trực tiếp vì sử dụng cách tính và thang mục tiêu khác nhau. Với ElasticNet, 112/348 hệ số sau mã hóa bằng 0 (32,18\%), minh họa tác dụng tạo nghiệm thưa của regularization; đây là số cột sau mã hóa, không phải 112 thuộc tính gốc bị loại bỏ.
 
 \subsection{Ứng dụng định giá và đánh giá khoảng dự đoán}
 

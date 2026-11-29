@@ -1,9 +1,12 @@
 \contentsline {figure}{\numberline {1}{\ignorespaces Phân phối giá bán trên development.}}{20}{figure.caption.5}%
 \contentsline {figure}{\numberline {2}{\ignorespaces Diện tích sinh hoạt và giá bán.}}{21}{figure.caption.6}%
-\contentsline {figure}{\numberline {3}{\ignorespaces Tỷ lệ thiếu theo thuộc tính.}}{21}{figure.caption.7}%
-\contentsline {figure}{\numberline {4}{\ignorespaces So sánh MAE trên holdout.}}{23}{figure.caption.11}%
-\contentsline {figure}{\numberline {5}{\ignorespaces Phân bố phần dư của LightGBM trên tập kiểm thử.}}{24}{figure.caption.14}%
-\contentsline {figure}{\numberline {6}{\ignorespaces Feature importance theo gain của LightGBM.}}{25}{figure.caption.16}%
-\contentsline {figure}{\numberline {7}{\ignorespaces Giao diện so sánh kết quả của bốn mô hình.}}{26}{figure.caption.17}%
-\contentsline {figure}{\numberline {8}{\ignorespaces Giao diện định giá với đầy đủ thuộc tính.}}{27}{figure.caption.18}%
-\contentsline {figure}{\numberline {9}{\ignorespaces Giao diện định giá nhanh với sáu thuộc tính.}}{27}{figure.caption.19}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Trung vị giá theo chất lượng và khu vực trên development. Các số trên hình (a) và ký hiệu $n$ trên hình (b) biểu diễn số mẫu trong nhóm.}}{21}{figure.caption.7}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Tỷ lệ thiếu theo thuộc tính.}}{22}{figure.caption.8}%
+\contentsline {figure}{\numberline {5}{\ignorespaces So sánh MAE trên holdout.}}{23}{figure.caption.12}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Phân bố phần dư của LightGBM trên tập kiểm thử.}}{25}{figure.caption.16}%
+\contentsline {figure}{\numberline {7}{\ignorespaces MAE và RMSE trên năm fold dùng chung giữa các mô hình.}}{26}{figure.caption.17}%
+\contentsline {figure}{\numberline {8}{\ignorespaces MAE của LightGBM theo khu vực trên holdout; $n$ là số giao dịch được đánh giá.}}{27}{figure.caption.20}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Feature importance theo gain của LightGBM.}}{28}{figure.caption.21}%
+\contentsline {figure}{\numberline {10}{\ignorespaces Giao diện so sánh kết quả của bốn mô hình.}}{29}{figure.caption.22}%
+\contentsline {figure}{\numberline {11}{\ignorespaces Giao diện định giá với đầy đủ thuộc tính.}}{30}{figure.caption.23}%
+\contentsline {figure}{\numberline {12}{\ignorespaces Giao diện định giá nhanh với sáu thuộc tính.}}{30}{figure.caption.24}%

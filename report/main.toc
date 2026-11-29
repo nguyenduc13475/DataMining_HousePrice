@@ -33,14 +33,14 @@
 \contentsline {subsection}{\numberline {3.9}Xây dựng ứng dụng định giá}{18}{subsection.3.9}%
 \contentsline {section}{\numberline {4}Kết quả và thảo luận}{20}{section.4}%
 \contentsline {subsection}{\numberline {4.1}Phân tích khám phá dữ liệu (EDA)}{20}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}Cấu hình mô hình được lựa chọn}{21}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.2}Cấu hình mô hình được lựa chọn}{22}{subsection.4.2}%
 \contentsline {subsection}{\numberline {4.3}So sánh khả năng dự báo}{22}{subsection.4.3}%
-\contentsline {subsection}{\numberline {4.4}Ảnh hưởng của xây dựng đặc trưng và biến đổi giá bán}{23}{subsection.4.4}%
-\contentsline {subsection}{\numberline {4.5}Phân tích sai số và độ nhạy}{24}{subsection.4.5}%
-\contentsline {subsection}{\numberline {4.6}Diễn giải mô hình LightGBM}{25}{subsection.4.6}%
-\contentsline {subsection}{\numberline {4.7}Ứng dụng định giá và đánh giá khoảng dự đoán}{26}{subsection.4.7}%
-\contentsline {section}{\numberline {5}Kết luận và hướng phát triển đề tài}{29}{section.5}%
-\contentsline {subsection}{\numberline {5.1}Kết luận}{29}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Hạn chế}{29}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}Hướng phát triển}{29}{subsection.5.3}%
-\contentsline {section}{TÀI LIỆU THAM KHẢO}{31}{section*.21}%
+\contentsline {subsection}{\numberline {4.4}Ảnh hưởng của xây dựng đặc trưng và biến đổi giá bán}{24}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Phân tích sai số và độ nhạy}{25}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Diễn giải mô hình LightGBM}{28}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Ứng dụng định giá và đánh giá khoảng dự đoán}{29}{subsection.4.7}%
+\contentsline {section}{\numberline {5}Kết luận và hướng phát triển đề tài}{32}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Kết luận}{32}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Hạn chế}{32}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Hướng phát triển}{32}{subsection.5.3}%
+\contentsline {section}{TÀI LIỆU THAM KHẢO}{34}{section*.26}%
