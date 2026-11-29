@@ -20,7 +20,7 @@ Dự báo giá bán bất động sản trên Ames Housing Dataset (2.930 mẫu,
 
 ## Kết quả thực nghiệm
 
-Kết quả được tạo lại bằng các script training và tổng hợp tại `results/research/model_comparison.csv`. Không sử dụng kết quả của pipeline cũ.
+Kết quả được tạo lại bằng các script training và tổng hợp tại `results/research/model_comparison.csv`.
 
 Các mô hình được lựa chọn cấu hình bằng 5-fold cross-validation trên 2.344 mẫu development và đánh giá trên 586 mẫu holdout.
 
