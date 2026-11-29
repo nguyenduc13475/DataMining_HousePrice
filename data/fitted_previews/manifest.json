@@ -1,0 +1,59 @@
+{
+  "linear": {
+    "none": {
+      "train_rows": 2344,
+      "test_rows": 586,
+      "output_features": 341
+    },
+    "nonlinear": {
+      "train_rows": 2344,
+      "test_rows": 586,
+      "output_features": 348
+    },
+    "all": {
+      "train_rows": 2344,
+      "test_rows": 586,
+      "output_features": 357
+    }
+  },
+  "tree": {
+    "none": {
+      "train_rows": 2344,
+      "test_rows": 586,
+      "output_features": 341
+    },
+    "nonlinear": {
+      "train_rows": 2344,
+      "test_rows": 586,
+      "output_features": 348
+    },
+    "all": {
+      "train_rows": 2344,
+      "test_rows": 586,
+      "output_features": 357
+    }
+  },
+  "lightgbm": {
+    "none": {
+      "train_rows": 2344,
+      "test_rows": 586,
+      "output_features": 79,
+      "categorical_features": 44
+    },
+    "nonlinear": {
+      "train_rows": 2344,
+      "test_rows": 586,
+      "output_features": 85,
+      "categorical_features": 44
+    },
+    "all": {
+      "train_rows": 2344,
+      "test_rows": 586,
+      "output_features": 91,
+      "categorical_features": 44
+    }
+  },
+  "default_preview_mode": "all",
+  "usage_policy": "Diagnostic previews fitted on the complete development set. Do not use these matrices as inputs to cross-validation. Each CV training fold must fit its own preprocessing.",
+  "lightgbm_numeric_view": "Category codes are diagnostic only. Code -1 represents missing or unseen categories. Use the original pandas categorical representation for native LightGBM training."
+}

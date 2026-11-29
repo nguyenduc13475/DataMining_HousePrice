@@ -1,8 +1,9 @@
 """Ames Housing CO3029 learning app."""
 
-import streamlit as st
 import sys
 from pathlib import Path
+
+import streamlit as st
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
@@ -33,16 +34,47 @@ PAGES_DIR = Path(__file__).resolve().parent / "pages"
 navigation = st.navigation(
     {
         "NGHIÊN CỨU": [
-            st.Page(str(PAGES_DIR / "overview.py"), title="Tổng quan", icon=":material/home:", url_path="overview", default=True),
-            st.Page(str(PAGES_DIR / "data_eda.py"), title="Dữ liệu & EDA", icon=":material/database:", url_path="data-eda"),
-            st.Page(str(PAGES_DIR / "preprocessing.py"), title="Tiền xử lý & Python", icon=":material/cleaning_services:", url_path="preprocessing"),
-            st.Page(str(PAGES_DIR / "modeling.py"), title="Thuật toán & đánh giá", icon=":material/query_stats:", url_path="models-evaluation"),
+            st.Page(
+                str(PAGES_DIR / "overview.py"),
+                title="Tổng quan",
+                icon=":material/home:",
+                url_path="overview",
+                default=True,
+            ),
+            st.Page(
+                str(PAGES_DIR / "data_eda.py"),
+                title="Dữ liệu & EDA",
+                icon=":material/database:",
+                url_path="data-eda",
+            ),
+            st.Page(
+                str(PAGES_DIR / "preprocessing.py"),
+                title="Tiền xử lý",
+                icon=":material/cleaning_services:",
+                url_path="preprocessing",
+            ),
+            st.Page(
+                str(PAGES_DIR / "modeling.py"),
+                title="Thuật toán & đánh giá",
+                icon=":material/query_stats:",
+                url_path="models-evaluation",
+            ),
         ],
         "MÔ HÌNH HÓA": [
-            st.Page(str(PAGES_DIR / "model_workflow.py"), title="Huấn luyện & lưu model", icon=":material/model_training:", url_path="model-workflow"),
+            st.Page(
+                str(PAGES_DIR / "model_workflow.py"),
+                title="Huấn luyện & lưu model",
+                icon=":material/model_training:",
+                url_path="model-workflow",
+            ),
         ],
         "ỨNG DỤNG": [
-            st.Page(str(PAGES_DIR / "demo.py"), title="Demo nhập liệu", icon=":material/house:", url_path="demo"),
+            st.Page(
+                str(PAGES_DIR / "demo.py"),
+                title="Demo nhập liệu",
+                icon=":material/house:",
+                url_path="demo",
+            ),
         ],
     },
     position="sidebar",

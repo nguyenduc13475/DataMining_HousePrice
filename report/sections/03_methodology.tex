@@ -1,0 +1,168 @@
+\section{Phương pháp nghiên cứu}
+
+Nghiên cứu được thực hiện theo hướng thực nghiệm trên dữ liệu giao dịch bất động sản trong quá khứ. Quy trình nghiên cứu bắt đầu từ việc thu thập và phân tích dữ liệu nhằm xác định các đặc điểm và vấn đề cần xử lý. Trên cơ sở đó, nhóm xây dựng các phương án tiền xử lý, huấn luyện và so sánh các mô hình hồi quy. Kết quả thực nghiệm được sử dụng để xây dựng ứng dụng định giá bất động sản.
+
+\subsection{Thu thập và tổ chức dữ liệu}
+
+Nhóm sử dụng tập dữ liệu Ames Housing do De Cock công bố~\cite{ames}, thay vì trực tiếp thu thập các giao dịch bất động sản. Dữ liệu được lưu dưới định dạng CSV, trong đó mỗi dòng biểu diễn một giao dịch và mỗi cột biểu diễn một thuộc tính của bất động sản hoặc giao dịch tương ứng.
+
+Tên các thuộc tính được chuẩn hóa để thuận tiện cho quá trình xử lý. Hai thuộc tính PID và Order được loại bỏ do chỉ mang ý nghĩa nhận dạng và đánh số bản ghi. Thuộc tính SalePrice được tách riêng làm biến mục tiêu, trong khi 79 thuộc tính còn lại được sử dụng làm dữ liệu đầu vào. Bảng dưới đây trình bày một số thuộc tính tiêu biểu.
+
+\begin{table}[H]
+    \centering
+    \caption{Một số thuộc tính trong tập dữ liệu Ames Housing}
+    \begin{tabularx}{\linewidth}{lX}
+        \toprule
+        Thuộc tính & Ý nghĩa \\
+        \midrule
+        \texttt{gr\_liv\_area} & Diện tích sinh hoạt trên mặt đất (ft$^2$) \\
+        \texttt{overall\_qual} & Điểm đánh giá chất lượng tổng thể của căn nhà \\
+        \texttt{neighborhood} & Khu vực tọa lạc của căn nhà \\
+        \texttt{year\_built} & Năm xây dựng \\
+        \texttt{sale\_price} & Giá bán của căn nhà (USD) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Phân tích khám phá dữ liệu}
+
+Phân tích khám phá dữ liệu (Exploratory Data Analysis -- EDA) được thực hiện nhằm tìm hiểu đặc điểm của tập dữ liệu trước khi lựa chọn các phương pháp tiền xử lý và mô hình hồi quy.
+
+Đối với biến mục tiêu, nhóm sử dụng các đại lượng thống kê mô tả như giá trị trung bình, trung vị, độ lệch chuẩn và các phân vị, kết hợp với biểu đồ histogram để khảo sát phân phối giá bán. Mối liên hệ giữa các thuộc tính số và giá bán được khảo sát thông qua hệ số tương quan Pearson và biểu đồ phân tán. Đối với các thuộc tính như khu vực và chất lượng căn nhà, dữ liệu được phân nhóm để thống kê số lượng giao dịch, giá bán trung bình và trung vị của từng nhóm.
+
+Bên cạnh đó, tỷ lệ giá trị thiếu được thống kê theo từng thuộc tính và trình bày bằng biểu đồ thanh nhằm xác định những thuộc tính cần chú ý trong quá trình tiền xử lý. Các kết quả phân tích được lưu dưới dạng bảng số liệu và hình ảnh để phục vụ việc trình bày, đối chiếu và thảo luận kết quả thực nghiệm.
+
+\subsection{Phân chia dữ liệu và thiết kế thực nghiệm}
+
+Để đánh giá khả năng dự báo trên những giao dịch không được sử dụng trong quá trình huấn luyện, tập dữ liệu được chia ngẫu nhiên thành hai phần với tỷ lệ 80:20. Tập development gồm 2.344 mẫu, được sử dụng để phân tích dữ liệu, huấn luyện và lựa chọn cấu hình mô hình. Tập holdout gồm 586 mẫu, được sử dụng để đánh giá các mô hình sau khi quá trình lựa chọn cấu hình hoàn tất.
+
+Trên tập development, nhóm áp dụng 5-fold cross-validation. Dữ liệu được chia thành năm phần; tại mỗi lượt đánh giá, bốn phần được sử dụng để huấn luyện và phần còn lại được sử dụng để kiểm định. Quá trình này được lặp lại năm lần để mỗi phần dữ liệu đều được sử dụng làm tập kiểm định một lần.
+
+Để hạn chế rò rỉ dữ liệu (data leakage), các tham số tiền xử lý như trung vị, trung bình, độ lệch chuẩn và danh sách các mức danh mục được xác định riêng từ phần dữ liệu huấn luyện của mỗi fold. Các mô hình sử dụng cùng cách phân chia dữ liệu nhằm bảo đảm tính nhất quán khi so sánh kết quả.
+\subsection{Làm sạch dữ liệu}
+
+Các vấn đề được xem xét trong quá trình làm sạch dữ liệu bao gồm cách biểu diễn thuộc tính, giá trị thiếu và các giao dịch có dấu hiệu bất thường. Những thuộc tính mang ý nghĩa phân loại nhưng được biểu diễn bằng số, chẳng hạn như mã loại nhà MSSubClass, được chuyển sang kiểu dữ liệu danh mục. Các giá trị thiếu được xử lý tùy theo đặc điểm của từng mô hình hồi quy.
+
+Để phát hiện các giao dịch có mức giá bất thường so với diện tích, nhóm sử dụng phương pháp Interquartile Range (IQR) trên logarit của giá bán trên mỗi đơn vị diện tích sinh hoạt. Gọi $y_i$ là giá bán và $a_i$ là diện tích sinh hoạt trên mặt đất của căn nhà thứ $i$. Đại lượng được khảo sát là
+\begin{equation}
+    u_i=\log\left(\frac{y_i}{a_i}\right).
+\end{equation}
+
+Gọi $Q_1$ và $Q_3$ lần lượt là phân vị thứ 25 và 75 của các giá trị hợp lệ trên tập development. Khi đó, $IQR=Q_3-Q_1$. Những giao dịch có $u_i$ nằm ngoài khoảng
+\begin{equation}
+    [Q_1-1.5IQR,\;Q_3+1.5IQR]
+\end{equation}
+được đánh dấu để rà soát.
+
+Do mức giá bất thường không đồng nghĩa với dữ liệu sai, nhóm giữ lại các giao dịch được đánh dấu trong tập dữ liệu thực nghiệm. Cách xử lý này tránh loại bỏ những giao dịch có giá trị thực tế nhưng khó dự báo.
+
+\subsection{Xây dựng đặc trưng}
+
+Các thuộc tính ban đầu mô tả từng khía cạnh riêng lẻ của bất động sản. Tuy nhiên, giá bán có thể phụ thuộc vào sự kết hợp giữa nhiều thuộc tính hoặc có quan hệ phi tuyến với chúng. Vì vậy, nhóm xây dựng thêm các đặc trưng dẫn xuất từ những thông tin sẵn có trong tập dữ liệu.
+
+Chẳng hạn, tích giữa điểm chất lượng và diện tích sinh hoạt biểu diễn sự tương tác giữa hai yếu tố này; tuổi căn nhà tại thời điểm giao dịch được xác định từ năm bán và năm xây dựng; tổng diện tích hoàn thiện được tính bằng cách kết hợp diện tích sinh hoạt trên mặt đất với diện tích tầng hầm đã hoàn thiện.
+
+Để khảo sát ảnh hưởng của việc bổ sung đặc trưng đến khả năng dự báo, nhóm xây dựng ba phương án như sau.
+
+\begin{table}[H]
+    \centering
+    \caption{Các phương án xây dựng đặc trưng}
+    \begin{tabularx}{\linewidth}{lcX}
+        \toprule
+        Phương án & Số thuộc tính & Nội dung \\
+        \midrule
+        \texttt{none} & 79 &
+        Chỉ sử dụng các thuộc tính ban đầu. \\
+        \texttt{nonlinear} & 85 &
+        Bổ sung tích giữa diện tích sinh hoạt và điểm chất lượng tổng thể, logarit diện tích, bình phương tuổi nhà và điểm chất lượng, tỷ lệ diện tích tầng hầm hoàn thiện. \\
+        \texttt{all} & 91 &
+        Bổ sung thêm tuổi nhà, thời gian kể từ lần cải tạo, tuổi garage, tổng số phòng tắm, tổng diện tích hiên và tổng diện tích hoàn thiện. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Các đặc trưng dẫn xuất được tính từ thuộc tính đầu vào của từng giao dịch mà không sử dụng giá bán. Ba phương án được đánh giá thông qua cross-validation để xác định mức độ phù hợp với từng mô hình.
+
+
+\subsection{Tiền xử lý theo mô hình}
+
+Do các mô hình hồi quy có cơ chế học và yêu cầu biểu diễn dữ liệu khác nhau, nhóm xây dựng quy trình tiền xử lý tương ứng cho từng nhóm mô hình.
+
+Đối với Ridge Regression, ElasticNet và Random Forest, các giá trị số bị thiếu được thay thế bằng trung vị. Đồng thời, những cột chỉ báo nhị phân được bổ sung để mô hình nhận biết các giá trị đã được điền thay thế. Các giá trị danh mục bị thiếu được biểu diễn bằng nhãn Unknown, sau đó các thuộc tính danh mục được chuyển thành dạng số bằng One-hot Encoding.
+
+Riêng đối với Ridge Regression và ElasticNet, các thuộc tính số được chuẩn hóa bằng StandardScaler nhằm hạn chế ảnh hưởng của sự khác biệt về đơn vị và thang đo đến quá trình regularization. Random Forest không sử dụng bước chuẩn hóa này do cơ chế phân chia dữ liệu của cây quyết định dựa trên các ngưỡng giá trị.
+
+Đối với LightGBM, nhóm sử dụng khả năng xử lý trực tiếp giá trị thiếu và thuộc tính danh mục của mô hình, thay vì điền trung vị và thực hiện One-hot Encoding.
+
+\begin{table}[H]
+    \centering
+    \caption{Phương pháp tiền xử lý tương ứng với từng mô hình}
+    \begin{tabularx}{\linewidth}{lXX}
+        \toprule
+        Mô hình & Thuộc tính số & Thuộc tính danh mục \\
+        \midrule
+        Ridge, ElasticNet &
+        Median Imputation, Missing Indicator, StandardScaler &
+        Unknown, One-hot Encoding \\
+        Random Forest &
+        Median Imputation, Missing Indicator &
+        Unknown, One-hot Encoding \\
+        LightGBM &
+        Giữ nguyên giá trị thiếu &
+        Native Categorical Encoding \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Bên cạnh việc biến đổi các thuộc tính đầu vào, nhóm khảo sát hai phương án biểu diễn biến mục tiêu: sử dụng trực tiếp giá bán $y$ hoặc sử dụng logarit tự nhiên của giá bán $\log y$. Phương án thứ hai nhằm hạn chế ảnh hưởng của phân phối lệch phải của giá bất động sản đến quá trình huấn luyện.
+
+Đối với mô hình được huấn luyện trên thang logarit, kết quả dự báo được chuyển về đơn vị USD bằng hàm mũ:
+\begin{equation}
+    \hat{y}=\exp(\hat{z}),
+\end{equation}
+trong đó $\hat{z}$ là giá trị logarit do mô hình dự báo.
+
+\subsection{Huấn luyện và lựa chọn mô hình}
+
+Nhóm khảo sát bốn mô hình hồi quy gồm Ridge Regression, ElasticNet, Random Forest và LightGBM. Hai mô hình đầu đại diện cho hướng tiếp cận hồi quy tuyến tính có regularization, trong khi hai mô hình còn lại sử dụng tập hợp các cây quyết định để biểu diễn những quan hệ phi tuyến phức tạp hơn.
+
+Các mô hình được hiện thực bằng thư viện Scikit-learn~\cite{sklearn} và LightGBM~\cite{lgbmdocs}. Quá trình tìm kiếm cấu hình bao gồm việc khảo sát các siêu tham số, phương án xây dựng đặc trưng và cách biểu diễn biến mục tiêu.
+
+GridSearchCV được sử dụng cho Ridge Regression và ElasticNet để đánh giá các tổ hợp tham số đã xác định trước. Đối với Random Forest và LightGBM, nhóm sử dụng RandomizedSearchCV để khảo sát các cấu hình trong không gian siêu tham số lớn hơn.
+
+Tiêu chí lựa chọn cấu hình là giá trị MAE trung bình trên năm fold, được tính theo đơn vị USD. Sau khi xác định cấu hình phù hợp, mỗi mô hình được huấn luyện lại trên toàn bộ tập development để phục vụ đánh giá trên tập holdout.
+
+\subsection{Đánh giá và diễn giải kết quả}
+
+Khả năng dự báo của các mô hình được đánh giá thông qua bốn độ đo gồm MAE, RMSE, $R^2$ và MAPE. Việc sử dụng đồng thời nhiều độ đo giúp khảo sát sai số tuyệt đối, ảnh hưởng của những sai số lớn, mức độ phù hợp của mô hình với dữ liệu và sai số tương đối so với giá bán thực tế.
+
+Để xác định mức độ cải thiện do các mô hình hồi quy mang lại, nhóm xây dựng một mô hình cơ sở (baseline) dự báo mọi giao dịch bằng trung vị giá bán trên tập development.
+
+Kết quả thực nghiệm được trình bày bằng các bảng so sánh độ đo, bảng cấu hình mô hình và biểu đồ trực quan. Nhóm đồng thời phân tích phần dư, khảo sát những giao dịch có sai số lớn và thực hiện phân tích độ nhạy để đánh giá ảnh hưởng của các giao dịch đặc biệt đến kết quả chung.
+
+Đối với việc diễn giải mô hình, nhóm khảo sát hệ số hồi quy của các mô hình tuyến tính và mức độ quan trọng của đặc trưng đối với các mô hình dựa trên cây quyết định. Những thông tin này được sử dụng để tìm hiểu cách mô hình khai thác các thuộc tính bất động sản trong quá trình dự báo.
+
+\subsection{Xây dựng ứng dụng định giá}
+
+Ứng dụng được phát triển bằng Streamlit~\cite{streamlit} nhằm minh họa quá trình khai phá dữ liệu và khả năng sử dụng các mô hình đã huấn luyện trong bài toán định giá bất động sản. Giao diện bao gồm các chức năng khảo sát dữ liệu, minh họa quá trình tiền xử lý, so sánh mô hình và dự báo giá bán.
+
+Chức năng dự báo được triển khai theo hai chế độ. Chế độ nghiên cứu sử dụng đầy đủ các thuộc tính đầu vào và bốn mô hình hồi quy đã huấn luyện. Chế độ định giá nhanh sử dụng một mô hình Ridge Regression được huấn luyện riêng với sáu thuộc tính dễ thu thập, gồm diện tích sinh hoạt, chất lượng căn nhà, số phòng ngủ, số phòng tắm đầy đủ, năm xây dựng và khu vực.
+
+Để biểu diễn mức độ bất định của kết quả định giá nhanh, nhóm sử dụng phương pháp Split Conformal Prediction~\cite{conformal} với mức bao phủ danh nghĩa 95\%. Tập development được chia thành tập huấn luyện gồm 1.875 mẫu và tập hiệu chỉnh (calibration) gồm 469 mẫu, với random seed bằng 2026.
+
+Sau khi mô hình được huấn luyện, sai số tuyệt đối trên từng mẫu thuộc tập hiệu chỉnh được xác định bởi
+\begin{equation}
+    r_i=|y_i-\hat{y}_i|.
+\end{equation}
+
+Gọi $n$ là số mẫu hiệu chỉnh và $r_{(k)}$ là sai số đứng thứ $k$ sau khi sắp xếp các sai số theo thứ tự tăng dần. Bán kính của khoảng dự đoán được xác định bởi
+\begin{equation}
+    q=r_{(\lceil 0.95(n+1)\rceil)}.
+\end{equation}
+
+Với giá dự báo $\hat{y}$ của một căn nhà, khoảng dự đoán tương ứng là
+\begin{equation}
+    [\max(0,\hat{y}-q),\;\hat{y}+q].
+\end{equation}
+
+Khả năng dự báo và mức bao phủ thực tế của khoảng dự đoán được đánh giá trên tập holdout. Do sử dụng số lượng thuộc tính ít hơn, mô hình định giá nhanh được đánh giá riêng biệt với bốn mô hình nghiên cứu.

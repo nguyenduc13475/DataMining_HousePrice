@@ -1,5 +1,5 @@
-,dtype
-ms_subclass,int64
+feature,dtype
+ms_subclass,object
 ms_zoning,object
 lot_frontage,float64
 lot_area,int64

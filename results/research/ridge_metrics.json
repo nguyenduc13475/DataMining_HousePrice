@@ -1,0 +1,514 @@
+{
+  "model": "Ridge Regression (scikit-learn)",
+  "preprocessing": "Row-wise FeatureBuilder; numeric median imputation with missing indicators and StandardScaler; categorical Unknown fill and OneHotEncoder. Fitted independently within each CV fold.",
+  "feature_counts": {
+    "raw": 79,
+    "before_encoding": 85,
+    "after_encoding": 348
+  },
+  "selection_policy": "Select the combination of alpha, feature mode and target transformation with the lowest mean development CV MAE in USD.",
+  "search_space": {
+    "alpha": [
+      0.001,
+      0.0021544346900318843,
+      0.004641588833612777,
+      0.01,
+      0.021544346900318832,
+      0.046415888336127774,
+      0.1,
+      0.21544346900318823,
+      0.46415888336127775,
+      1.0,
+      2.154434690031882,
+      4.6415888336127775,
+      10.0,
+      21.54434690031882,
+      46.41588833612773,
+      100.0,
+      215.44346900318823,
+      464.1588833612773,
+      1000.0,
+      2154.4346900318824,
+      4641.588833612773,
+      10000.0,
+      21544.346900318822,
+      46415.888336127726,
+      100000.0,
+      215443.46900318778,
+      464158.8833612772,
+      1000000.0
+    ],
+    "feature_mode": [
+      "none",
+      "nonlinear",
+      "all"
+    ],
+    "target_transform": [
+      "log",
+      "identity"
+    ],
+    "scoring": "neg_mean_absolute_error"
+  },
+  "tuning": {
+    "method": "GridSearchCV",
+    "cv": "KFold(n_splits=5, shuffle=True, random_state=123) over development rows",
+    "seed_cv": 123,
+    "n_configurations": 168
+  },
+  "best_params": {
+    "alpha": 0.046415888336127774,
+    "feature_mode": "nonlinear",
+    "target_transform": "log"
+  },
+  "tuned_comparison": [
+    {
+      "target_transform": "log",
+      "feature_mode": "none",
+      "alpha": 0.21544346900318823,
+      "cv_mae": 15671.50006539005,
+      "alpha_at_search_boundary": false
+    },
+    {
+      "target_transform": "log",
+      "feature_mode": "nonlinear",
+      "alpha": 0.046415888336127774,
+      "cv_mae": 14635.317683631405,
+      "alpha_at_search_boundary": false
+    },
+    {
+      "target_transform": "log",
+      "feature_mode": "all",
+      "alpha": 0.46415888336127775,
+      "cv_mae": 14928.895834391116,
+      "alpha_at_search_boundary": false
+    },
+    {
+      "target_transform": "identity",
+      "feature_mode": "none",
+      "alpha": 0.21544346900318823,
+      "cv_mae": 16297.522642108142,
+      "alpha_at_search_boundary": false
+    },
+    {
+      "target_transform": "identity",
+      "feature_mode": "nonlinear",
+      "alpha": 0.1,
+      "cv_mae": 15646.662202675487,
+      "alpha_at_search_boundary": false
+    },
+    {
+      "target_transform": "identity",
+      "feature_mode": "all",
+      "alpha": 0.1,
+      "cv_mae": 15710.036412776035,
+      "alpha_at_search_boundary": false
+    }
+  ],
+  "cv_mae": {
+    "mean": 14635.317683631409,
+    "std": 3221.4482268610777
+  },
+  "cv_table": {
+    "mae": {
+      "per_fold": [
+        13056.831669951025,
+        13736.09693248521,
+        20364.675200347327,
+        12787.51843734545,
+        13231.466178028035
+      ],
+      "mean": 14635.317683631409,
+      "std": 3221.4482268610777
+    },
+    "rmse": {
+      "per_fold": [
+        19090.266889727514,
+        20705.498014384168,
+        91452.7389961198,
+        18093.445394701605,
+        19953.98028214171
+      ],
+      "mean": 33859.185915414964,
+      "std": 32210.522926968606
+    },
+    "r2": {
+      "per_fold": [
+        0.938402026439004,
+        0.9198940601693889,
+        -0.3711484162903953,
+        0.9331552016934817,
+        0.9464244847968545
+      ],
+      "mean": 0.6733454713616668,
+      "std": 0.5839695858794551
+    },
+    "mape": {
+      "per_fold": [
+        8.935722434325779,
+        8.332610363441328,
+        12.117282219382346,
+        7.890582372507067,
+        8.558611731856614
+      ],
+      "mean": 9.166961824302629,
+      "std": 1.6921317021206275
+    }
+  },
+  "feature_ablation": {
+    "alpha": 0.046415888336127774,
+    "target_transform": "log",
+    "results": {
+      "none": {
+        "mae": {
+          "per_fold": [
+            13108.880876401934,
+            14218.322921202827,
+            24401.830103581153,
+            13027.275351520671,
+            13841.414208112747
+          ],
+          "mean": 15719.544692163869,
+          "std": 4879.216142156824
+        },
+        "rmse": {
+          "per_fold": [
+            19299.844198090854,
+            21208.490979093887,
+            160682.09206302612,
+            18540.175927917237,
+            20664.334653505543
+          ],
+          "mean": 48078.98756432673,
+          "std": 62955.98940825341
+        },
+        "r2": {
+          "per_fold": [
+            0.9370421293249892,
+            0.9159548036330484,
+            -3.2327828352139782,
+            0.9298136317366663,
+            0.9425420493936644
+          ],
+          "mean": 0.09851395577487801,
+          "std": 1.8622781694277684
+        },
+        "mape": {
+          "per_fold": [
+            9.046680902624965,
+            8.717469240218978,
+            14.55087524312142,
+            8.115579660149026,
+            8.939006238887345
+          ],
+          "mean": 9.873922257000347,
+          "std": 2.6391967396172116
+        }
+      },
+      "nonlinear": {
+        "mae": {
+          "per_fold": [
+            13056.831669951025,
+            13736.09693248521,
+            20364.675200347327,
+            12787.51843734545,
+            13231.466178028035
+          ],
+          "mean": 14635.317683631409,
+          "std": 3221.4482268610777
+        },
+        "rmse": {
+          "per_fold": [
+            19090.266889727514,
+            20705.498014384168,
+            91452.7389961198,
+            18093.445394701605,
+            19953.98028214171
+          ],
+          "mean": 33859.185915414964,
+          "std": 32210.522926968606
+        },
+        "r2": {
+          "per_fold": [
+            0.938402026439004,
+            0.9198940601693889,
+            -0.3711484162903953,
+            0.9331552016934817,
+            0.9464244847968545
+          ],
+          "mean": 0.6733454713616668,
+          "std": 0.5839695858794551
+        },
+        "mape": {
+          "per_fold": [
+            8.935722434325779,
+            8.332610363441328,
+            12.117282219382346,
+            7.890582372507067,
+            8.558611731856614
+          ],
+          "mean": 9.166961824302629,
+          "std": 1.6921317021206275
+        }
+      },
+      "all": {
+        "mae": {
+          "per_fold": [
+            13056.392702353713,
+            13753.706771309004,
+            20361.085844473375,
+            21054.583666975694,
+            13236.37029340232
+          ],
+          "mean": 16292.427855702821,
+          "std": 4046.2520275737097
+        },
+        "rmse": {
+          "per_fold": [
+            19087.194006426245,
+            20718.765328323414,
+            91425.4831229519,
+            180577.41100321378,
+            19960.536317191898
+          ],
+          "mean": 66353.87795562144,
+          "std": 70965.91779153612
+        },
+        "r2": {
+          "per_fold": [
+            0.9384218551979573,
+            0.9197913694589528,
+            -0.3703312449573217,
+            -5.658124523666354,
+            0.9463892737109122
+          ],
+          "mean": -0.6447706540511706,
+          "std": 2.8589848186776803
+        },
+        "mape": {
+          "per_fold": [
+            8.935034666812166,
+            8.341976223158957,
+            12.116929100571602,
+            10.989493329090488,
+            8.566788970153006
+          ],
+          "mean": 9.790044457957244,
+          "std": 1.6716284783502524
+        }
+      }
+    }
+  },
+  "target_transform_ablation": {
+    "alpha": 0.046415888336127774,
+    "feature_mode": "nonlinear",
+    "log": {
+      "mae": {
+        "per_fold": [
+          13056.831669951025,
+          13736.09693248521,
+          20364.675200347327,
+          12787.51843734545,
+          13231.466178028035
+        ],
+        "mean": 14635.317683631409,
+        "std": 3221.4482268610777
+      },
+      "rmse": {
+        "per_fold": [
+          19090.266889727514,
+          20705.498014384168,
+          91452.7389961198,
+          18093.445394701605,
+          19953.98028214171
+        ],
+        "mean": 33859.185915414964,
+        "std": 32210.522926968606
+      },
+      "r2": {
+        "per_fold": [
+          0.938402026439004,
+          0.9198940601693889,
+          -0.3711484162903953,
+          0.9331552016934817,
+          0.9464244847968545
+        ],
+        "mean": 0.6733454713616668,
+        "std": 0.5839695858794551
+      },
+      "mape": {
+        "per_fold": [
+          8.935722434325779,
+          8.332610363441328,
+          12.117282219382346,
+          7.890582372507067,
+          8.558611731856614
+        ],
+        "mean": 9.166961824302629,
+        "std": 1.6921317021206275
+      }
+    },
+    "identity": {
+      "mae": {
+        "per_fold": [
+          14747.748012008531,
+          15235.28810712796,
+          18987.394230716614,
+          14715.724238034005,
+          14616.843626649177
+        ],
+        "mean": 15660.599642907258,
+        "std": 1875.0977563975412
+      },
+      "rmse": {
+        "per_fold": [
+          23349.496630995425,
+          23856.222680839644,
+          54659.90305178447,
+          21584.244017195553,
+          22078.485763646982
+        ],
+        "mean": 29105.670428892412,
+        "std": 14314.871838249586
+      },
+      "r2": {
+        "per_fold": [
+          0.9078495479750531,
+          0.8936599846853817,
+          0.5101887606131069,
+          0.9048741055295613,
+          0.9344087590998243
+        ],
+        "mean": 0.8301962315805854,
+        "std": 0.1795128844468376
+      },
+      "mape": {
+        "per_fold": [
+          10.906944198105597,
+          9.539646016393611,
+          11.8616944461501,
+          9.559881534125363,
+          9.643258490811437
+        ],
+        "mean": 10.302284937117221,
+        "std": 1.0445654158390425
+      }
+    }
+  },
+  "train_vs_cv_gap": {
+    "dev_train_mae_after_refit": 11092.39088934865,
+    "cv_mae_mean": 14635.317683631409
+  },
+  "coefficient_target_scale": "natural_log_usd",
+  "intercept": 10.952240102059987,
+  "top_coefficients_by_absolute_value": [
+    {
+      "feature": "cat__roof_matl_ClyTile",
+      "coefficient": -1.9744545622422436
+    },
+    {
+      "feature": "cat__misc_feature_Elev",
+      "coefficient": -1.3422013618631037
+    },
+    {
+      "feature": "cat__functional_Sal",
+      "coefficient": -1.3321738755923385
+    },
+    {
+      "feature": "cat__neighborhood_GrnHill",
+      "coefficient": 0.4091350852320871
+    },
+    {
+      "feature": "cat__roof_matl_Membran",
+      "coefficient": 0.40335326621543216
+    },
+    {
+      "feature": "cat__roof_matl_Metal",
+      "coefficient": 0.3656806589135784
+    },
+    {
+      "feature": "cat__misc_feature_Gar2",
+      "coefficient": 0.3637258127624374
+    },
+    {
+      "feature": "cat__misc_feature_Othr",
+      "coefficient": 0.341633120548572
+    },
+    {
+      "feature": "cat__roof_matl_Roll",
+      "coefficient": 0.3226731624777981
+    },
+    {
+      "feature": "cat__misc_feature_Unknown",
+      "coefficient": 0.3209156002488107
+    },
+    {
+      "feature": "cat__mas_vnr_type_CBlock",
+      "coefficient": -0.318079800279592
+    },
+    {
+      "feature": "cat__misc_feature_Shed",
+      "coefficient": 0.31592682830130325
+    },
+    {
+      "feature": "cat__functional_Typ",
+      "coefficient": 0.289514424716578
+    },
+    {
+      "feature": "cat__functional_Min1",
+      "coefficient": 0.2698970191608373
+    },
+    {
+      "feature": "cat__roof_matl_WdShngl",
+      "coefficient": 0.2652859392017992
+    },
+    {
+      "feature": "cat__functional_Min2",
+      "coefficient": 0.2630655530750692
+    },
+    {
+      "feature": "cat__ms_zoning_C (all)",
+      "coefficient": -0.23229222708784988
+    },
+    {
+      "feature": "cat__functional_Mod",
+      "coefficient": 0.22591807970004066
+    },
+    {
+      "feature": "cat__roof_matl_Tar&Grv",
+      "coefficient": 0.2226247234992946
+    },
+    {
+      "feature": "cat__exterior_2nd_PreCast",
+      "coefficient": 0.21159645945382077
+    }
+  ],
+  "n_dev": 2344,
+  "n_test": 586,
+  "test_mae": 13899.646702244321,
+  "test_rmse": 30804.833457214223,
+  "test_r2": 0.8816423958416841,
+  "test_mape_pct": 7.650527768412703,
+  "test_rmsle": 0.12708320208786897,
+  "runtime_seconds": {
+    "log_grid": 13.708339700009674,
+    "identity_grid": 7.358299699990312,
+    "feature_ablation": 0.9018923999974504,
+    "target_ablation": 0.3613885000231676,
+    "final_fit": 0.07299280000734143,
+    "total": 22.82156350000878
+  },
+  "library_versions": {
+    "python": "3.12.4",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.8.0"
+  },
+  "limitations": [
+    "Linear additive predictor in the transformed feature space.",
+    "Nonlinear relationships depend on explicit feature engineering and the selected target transformation.",
+    "Correlated predictors and rare categories limit coefficient interpretability.",
+    "Selected CV performance can be optimistic due to model selection.",
+    "Controlled ablations are conditional on the selected configuration.",
+    "Historical Ames transactions do not establish current Vietnamese property values."
+  ]
+}

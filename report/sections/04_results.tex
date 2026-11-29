@@ -1,0 +1,178 @@
+\section{Kết quả và thảo luận}
+\subsection{Phân tích khám phá dữ liệu (EDA)}
+Phân tích được thực hiện trên 2.344 giao dịch thuộc tập development để tìm hiểu phân phối giá bán, các thuộc tính liên quan đến giá và những vấn đề dữ liệu ảnh hưởng đến quá trình huấn luyện.
+
+\begin{table}[H]\centering\caption{Thống kê giá bán trên development (USD)}\begin{tabular}{lr}\toprule Thống kê & Giá trị \\ \midrule
+Số mẫu & 2.344 \\ Trung bình & 178.582 \\ Độ lệch chuẩn & 77.125 \\ Nhỏ nhất & 12.789 \\ Q1 & 129.000 \\ Trung vị & 160.000 \\ Q3 & 210.000 \\ Lớn nhất & 755.000 \\ \bottomrule\end{tabular}\end{table}
+
+Một nửa số giao dịch có giá nằm trong khoảng từ 129.000 đến 210.000 USD. Giá trung bình (178.582 USD) cao hơn trung vị (160.000 USD), phù hợp với phân phối lệch phải thể hiện trong Hình~\ref{fig:result-price}. Một số căn nhà có giá rất cao so với phần lớn giao dịch, do đó nhóm khảo sát biến đổi logarit của giá bán nhằm hạn chế ảnh hưởng của chênh lệch này trong quá trình học.
+
+\begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/price_distribution.png}\caption{Phân phối giá bán trên development.}\label{fig:result-price}\end{figure}
+
+Trong các thuộc tính số, chất lượng tổng thể (OverallQual) và diện tích sinh hoạt (GrLivArea) có hệ số tương quan Pearson với giá lần lượt là 0,795 và 0,698. Hình~\ref{fig:result-area} cho thấy giá thường tăng theo diện tích, nhưng những căn nhà có diện tích tương đương vẫn có thể có giá rất khác nhau. Vì vậy, diện tích không đủ để định giá nếu không xét thêm chất lượng, vị trí và các thuộc tính khác.
+
+\begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/area_price.png}\caption{Diện tích sinh hoạt và giá bán.}\label{fig:result-area}\end{figure}
+
+Một vấn đề khác là các giá trị thiếu tập trung ở những thuộc tính mô tả tiện ích ít phổ biến, chẳng hạn chất lượng hồ bơi (PoolQC, 99,49\%), tiện ích phụ (MiscFeature, 95,99\%) và loại hẻm tiếp cận (Alley, 93,09\%). Giá trị thiếu ở các cột này có thể phản ánh việc căn nhà không có tiện ích tương ứng, thay vì lỗi thu thập dữ liệu. Do đó, nhóm không loại bỏ toàn bộ các giao dịch hoặc thuộc tính chỉ dựa vào tỷ lệ thiếu.
+
+\begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/missing_fraction.png}\caption{Tỷ lệ thiếu theo thuộc tính.}\end{figure}
+
+\subsection{Cấu hình mô hình được lựa chọn}
+Sau khi tìm kiếm siêu tham số bằng 5-fold cross-validation, nhóm chọn cấu hình có MAE trung bình thấp nhất cho từng mô hình. Bảng~\ref{tab:result-config} trình bày các cấu hình được sử dụng để huấn luyện lại trên toàn bộ tập development. Trong đó, \texttt{nonlinear} bổ sung các đặc trưng phi tuyến, còn \texttt{all} bổ sung cả nhóm đặc trưng tổng hợp.
+
+\begin{table}[H]\centering\caption{Cấu hình được lựa chọn theo CV MAE}\label{tab:result-config}\begin{tabularx}{\linewidth}{lX}\toprule Mô hình & Tham số \\ \midrule
+Ridge & alpha=0.0464159, feature\_mode=nonlinear, target\_transform=log \\
+ElasticNet & alpha=0.001, l1\_ratio=0.1, feature\_mode=nonlinear, target\_transform=log, max\_iter=20000 \\
+Random Forest & n\_estimators=600, min\_samples\_split=5, min\_samples\_leaf=2, max\_samples=0.85, max\_features=0.1, max\_depth=20, feature\_mode=all, target\_transform=identity \\
+LightGBM & subsample=0.85, reg\_lambda=5, num\_leaves=15, n\_estimators=1000, min\_child\_samples=5, learning\_rate=0.03, colsample\_bytree=0.8, feature\_mode=all, target\_transform=log \\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection{So sánh khả năng dự báo}
+Trước hết, nhóm sử dụng trung vị giá bán trên development (160.000 USD) làm dự báo cố định cho mọi căn nhà. Trên 586 mẫu holdout, phương án cơ sở này có MAE 63.838 USD, RMSE 94.323 USD và $R^2=-0,1097$. Kết quả này là mốc tham chiếu để xác định lợi ích của việc sử dụng các thuộc tính căn nhà trong mô hình hồi quy.
+
+\begin{table}[H]\centering\caption{Kết quả 5-fold CV trên development (MAE, SD và RMSE: USD)}\small\begin{tabular}{lrrrr}\toprule Mô hình & MAE & SD (MAE) & RMSE & $R^2$ \\ \midrule
+LightGBM & 13.591 & 1.143 & 23.910 & 0.9016 \\
+Ridge & 14.635 & 3.221 & 33.859 & 0.6733 \\
+ElasticNet & 14.770 & 2.699 & 34.340 & 0.6851 \\
+Random Forest & 15.325 & 1.619 & 26.303 & 0.8810 \\
+\bottomrule\end{tabular}\end{table}
+
+LightGBM đạt MAE trung bình thấp nhất qua năm fold (13.591 USD), thấp hơn Ridge khoảng 1.044 USD, đồng thời có độ lệch chuẩn MAE nhỏ nhất. Điều này cho thấy LightGBM không chỉ có sai số trung bình thấp mà còn ít dao động hơn giữa các fold trong thực nghiệm này. Vì vậy, LightGBM được chọn làm mô hình nghiên cứu ưu tiên trước khi so sánh trên holdout.
+
+\begin{table}[H]\centering\caption{Kết quả trên 586 mẫu holdout (MAE và RMSE: USD)}\small\begin{tabular}{lrrrr}\toprule Mô hình & MAE & RMSE & $R^2$ & MAPE (\%) \\ \midrule
+LightGBM & 13.355 & 21.296 & 0.9434 & 6.99 \\
+Ridge & 13.900 & 30.805 & 0.8816 & 7.65 \\
+ElasticNet & 14.682 & 27.199 & 0.9077 & 7.45 \\
+Random Forest & 14.993 & 26.234 & 0.9142 & 8.29 \\
+\bottomrule\end{tabular}\end{table}
+
+Trên holdout, LightGBM tiếp tục dẫn đầu cả bốn độ đo: sai lệch tuyệt đối trung bình 13.355 USD, sai số tương đối tuyệt đối trung bình 6,99\% và $R^2=0,9434$. So với phương án cơ sở, MAE giảm khoảng 79,1\%. Cả ba mô hình còn lại cũng cải thiện rõ rệt so với phương án cơ sở. Tuy nhiên, Ridge có MAE khá gần LightGBM nhưng RMSE cao hơn đáng kể, cho thấy sự khác biệt tập trung một phần ở những giao dịch có sai số lớn. Vấn đề này được khảo sát riêng ở phần phân tích độ nhạy.
+
+\begin{figure}[H]\centering\includegraphics[width=.82\linewidth]{figures/model_comparison.png}\caption{So sánh MAE trên holdout.}\end{figure}
+
+\subsection{Ảnh hưởng của xây dựng đặc trưng và biến đổi giá bán}
+Để khảo sát đóng góp của các đặc trưng bổ sung, nhóm so sánh ba phương án xây dựng đặc trưng trên cùng các fold, giữ nguyên siêu tham số mô hình và cách biến đổi giá bán đã chọn.
+
+\begin{table}[H]\centering\caption{CV MAE theo phương án xây dựng đặc trưng (USD)}\begin{tabular}{lrrr}\toprule Mô hình & none & nonlinear & all \\ \midrule
+Ridge & 15.720 & 14.635 & 16.292 \\
+ElasticNet & 15.552 & 14.770 & 14.777 \\
+Random Forest & 16.045 & 15.606 & 15.325 \\
+LightGBM & 13.842 & 13.778 & 13.591 \\
+\bottomrule\end{tabular}\end{table}
+
+So với việc chỉ dùng thuộc tính gốc (\texttt{none}), phương án \texttt{nonlinear} giảm MAE của Ridge từ 15.720 xuống 14.635 USD và của ElasticNet từ 15.552 xuống 14.770 USD. Bổ sung toàn bộ đặc trưng lại làm MAE của Ridge tăng lên 16.292 USD, trong khi ElasticNet gần như không thay đổi. Ngược lại, Random Forest và LightGBM đạt MAE thấp nhất với \texttt{all}. Như vậy, bổ sung nhiều đặc trưng không mặc nhiên cải thiện dự báo; hiệu quả phụ thuộc vào mô hình sử dụng chúng.
+
+Tiếp theo, nhóm so sánh việc huấn luyện trực tiếp trên giá bán (Identity) với huấn luyện trên logarit giá bán (Log). Sai số trong cả hai trường hợp đều được tính sau khi chuyển dự báo về USD.
+
+\begin{table}[H]\centering\caption{CV MAE khi so sánh thang mục tiêu (USD)}\begin{tabular}{lrr}\toprule Mô hình & Identity & Log\\\midrule Ridge &15.661&14.635\\ ElasticNet&16.589&14.770\\ Random Forest&15.325&15.428\\ LightGBM&13.894&13.591\\\bottomrule\end{tabular}\end{table}
+
+Biến đổi logarit giảm MAE ở Ridge, ElasticNet và LightGBM, nhưng không cải thiện Random Forest. Đối với ElasticNet, regularization được lựa chọn lại theo từng thang mục tiêu vì độ lớn của biến mục tiêu thay đổi. Kết quả ủng hộ việc khảo sát cách biểu diễn giá bán cho từng mô hình thay vì áp dụng một phương án chung. Tuy nhiên, MAE giảm không đồng nghĩa với mọi độ đo đều được cải thiện.
+
+\subsection{Phân tích sai số và độ nhạy}
+
+Để khảo sát sai số dự báo ở cấp độ từng giao dịch thay vì chỉ dựa trên các độ đo tổng hợp, nhóm phân tích phần dư của LightGBM trên tập kiểm thử. Hình~\ref{fig:lgbm-residuals} minh họa sự phân bố chênh lệch giữa giá dự báo và giá bán thực tế.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.85\linewidth]{figures/lgbm_residuals.png}
+    \caption{Phân bố phần dư của LightGBM trên tập kiểm thử.}
+    \label{fig:lgbm-residuals}
+\end{figure}
+
+Trong biểu đồ bên trái, phần lớn các điểm nằm gần đường chéo biểu diễn trường hợp giá dự báo bằng giá bán thực tế. Tuy nhiên, ở vùng giá cao, các điểm có xu hướng phân tán xa đường chéo hơn. Biểu đồ bên phải thể hiện rõ hơn hiện tượng này: phần dư tập trung quanh giá trị 0 đối với các căn nhà có giá dự báo thấp, nhưng phân tán trên phạm vi rộng hơn khi giá dự báo tăng. Điều này cho thấy LightGBM có xu hướng mắc sai số tuyệt đối lớn hơn đối với các bất động sản có giá trị cao. Ngoài ra, một số giao dịch có sai số tuyệt đối vượt 100.000 USD, mặc dù MAE trên toàn bộ tập kiểm thử chỉ là 13.355 USD.
+
+Sự tồn tại của các giao dịch có sai số lớn đặt ra vấn đề về mức độ ảnh hưởng của từng giao dịch đến kết quả đánh giá và thứ hạng giữa các mô hình.
+
+Mặc dù Ridge và ElasticNet có MAE tương đối thấp, kết quả CV của chúng có $R^2$ thấp hơn đáng kể so với LightGBM. Cụ thể, tại fold thứ ba, RMSE của Ridge và ElasticNet lần lượt khoảng 91.453 và 88.227 USD, cao hơn nhiều so với các fold còn lại. Điều này giải thích vì sao trung bình RMSE của hai mô hình cao dù MAE không chênh lệch lớn. RMSE nhạy với sai số lớn hơn MAE do bình phương sai số trước khi lấy trung bình.
+
+Trên holdout, một giao dịch đặc biệt có diện tích sinh hoạt 4.676 ft$^2$ nhưng giá bán chỉ 184.750 USD, với SaleCondition là Partial. Ridge dự báo 757.866 USD, còn LightGBM dự báo 282.867 USD. Cả hai đều dự báo cao hơn thực tế, nhưng sai số của Ridge lớn hơn nhiều. Không có đủ bằng chứng để kết luận giao dịch này bị ghi sai, nên nó vẫn được giữ trong kết quả đánh giá chính.
+
+Để xem giao dịch này ảnh hưởng thế nào đến thứ hạng các mô hình, nhóm tính lại MAE và RMSE sau khi tạm bỏ mẫu duy nhất có diện tích sinh hoạt trên 4.000 ft$^2$ khỏi holdout, không huấn luyện lại mô hình.
+
+\begin{table}[H]\centering\caption{Phân tích hậu kiểm khi bỏ một mẫu có diện tích trên 4.000 ft$^2$ (USD)}\begin{tabular}{lrr}\toprule Mô hình & MAE (585 mẫu) & RMSE (585 mẫu)\\\midrule Ridge &12.944&19.725\\ ElasticNet&14.121&23.237\\ Random Forest&14.576&23.969\\ LightGBM&13.210&20.924\\\bottomrule\end{tabular}\end{table}
+
+Sau khi bỏ mẫu này, MAE của Ridge giảm xuống 12.944 USD và thấp hơn LightGBM (13.210 USD). RMSE của Ridge cũng giảm mạnh. Để đánh giá liệu sự chênh lệch MAE giữa Ridge và LightGBM có đủ rõ ràng hay không, phương pháp Bootstrap được thực hiện 5.000 lần bằng cách lấy mẫu có hoàn lại từ 586 giao dịch trong tập kiểm thử. Tại mỗi lần lấy mẫu, MAE của hai mô hình được tính trên cùng tập giao dịch. Khoảng tin cậy 95\% của chênh lệch MAE giữa Ridge và LightGBM thu được từ $-1.016$ đến $2.645$ USD. Do khoảng này chứa giá trị 0, chưa đủ bằng chứng thống kê để khẳng định mô hình nào có MAE thấp hơn. Tuy nhiên, LightGBM vẫn được lựa chọn làm mô hình chính vì đạt MAE trung bình thấp nhất trong quá trình cross-validation, theo tiêu chí lựa chọn mô hình đã xác định trước khi đánh giá trên tập kiểm thử.
+
+\subsection{Diễn giải mô hình LightGBM}
+
+Để xác định những đặc trưng được LightGBM khai thác nhiều nhất trong quá trình dự báo, nhóm sử dụng độ đo gain, tức tổng mức cải thiện hàm mục tiêu tại các phép chia sử dụng đặc trưng tương ứng. Hình~\ref{fig:lgbm-importance} trình bày 20 đặc trưng có gain lớn nhất.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.86\linewidth]{figures/lgbm_importance_gain.png}
+    \caption{Feature importance theo gain của LightGBM.}
+    \label{fig:lgbm-importance}
+\end{figure}
+
+Đặc trưng tích giữa chất lượng tổng thể và diện tích sinh hoạt (\texttt{quality\_x\_living\_area}) chiếm 51,56\% tổng gain, vượt xa đặc trưng đứng thứ hai là chất lượng tổng thể (7,70\%). Kết quả này phù hợp với quan sát từ EDA rằng cả chất lượng và diện tích đều có tương quan mạnh với giá bán. Khu vực (\texttt{neighborhood}) đứng thứ ba với 7,37\% tổng gain, cho thấy mô hình khai thác được thông tin vị trí dù không có tọa độ địa lý.
+
+Năm đặc trưng đứng đầu chiếm 75,72\% tổng gain, cho thấy mức cải thiện hàm mục tiêu tập trung chủ yếu vào một số ít đặc trưng. Tuy nhiên, gain thấp không đồng nghĩa với việc đặc trưng tương ứng có thể bị loại bỏ mà không ảnh hưởng đến độ chính xác dự báo.
+
+\subsection{Ứng dụng định giá và đánh giá khoảng dự đoán}
+
+Nhằm minh họa khả năng ứng dụng kết quả khai phá dữ liệu vào bài toán định giá bất động sản, nhóm xây dựng ứng dụng tương tác bằng Streamlit. Ứng dụng tích hợp các chức năng khảo sát dữ liệu, tiền xử lý, huấn luyện, so sánh mô hình và dự báo giá bán. Người dùng có thể theo dõi toàn bộ quy trình khai phá dữ liệu cũng như khảo sát kết quả thực nghiệm của từng mô hình. Hình~\ref{fig:demo-eval} minh họa giao diện so sánh kết quả dự báo của bốn mô hình đã nghiên cứu.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/demo_eval.png}
+    \caption{Giao diện so sánh kết quả của bốn mô hình.}
+    \label{fig:demo-eval}
+\end{figure}
+
+Mặc dù các mô hình đã nghiên cứu đạt độ chính xác tương đối cao, việc sử dụng chúng trong thực tế đòi hỏi người dùng cung cấp nhiều thông tin chi tiết về căn nhà. Một số thuộc tính liên quan đến vật liệu xây dựng, kết cấu và chất lượng từng bộ phận có thể khó xác định đối với người dùng phổ thông. Để đáp ứng các nhu cầu sử dụng khác nhau, nhóm xây dựng hai chế độ định giá.
+
+\paragraph*{Chế độ định giá đầy đủ.}
+
+Chế độ này sử dụng toàn bộ các thuộc tính đầu vào của mô hình và cho phép người dùng lựa chọn một trong bốn mô hình đã huấn luyện. Mục đích của chế độ là minh họa khả năng dự báo khi có đầy đủ thông tin về bất động sản, đồng thời hỗ trợ khảo sát sự khác biệt giữa kết quả dự báo của các mô hình trên cùng một bộ thông tin đầu vào. Giao diện được trình bày trong Hình~\ref{fig:demo-full}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/demo_full.png}
+    \caption{Giao diện định giá với đầy đủ thuộc tính.}
+    \label{fig:demo-full}
+\end{figure}
+
+\paragraph*{Chế độ định giá nhanh.}
+
+Chế độ định giá nhanh chỉ sử dụng sáu thuộc tính dễ thu thập nhằm giảm số lượng thông tin người dùng phải cung cấp. Khác với chế độ định giá đầy đủ, nhóm lựa chọn Ridge thay vì LightGBM do cấu trúc mô hình đơn giản, dễ diễn giải và có cơ chế regularization giúp hạn chế sự biến động quá mức của các hệ số hồi quy. Với mục tiêu cung cấp giá trị ước lượng sơ bộ từ một số ít thuộc tính, nhóm ưu tiên tính đơn giản của mô hình thay vì xây dựng một mô hình tổ hợp nhiều cây quyết định.
+
+Bên cạnh giá dự báo, chế độ này cung cấp khoảng dự đoán ở mức bao phủ danh nghĩa 95\% bằng phương pháp Split Conformal Prediction, giúp người dùng nhận biết mức độ bất định của kết quả định giá. Hình~\ref{fig:demo-ridge6} minh họa giao diện của chế độ định giá nhanh.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/demo_ridge6.png}
+    \caption{Giao diện định giá nhanh với sáu thuộc tính.}
+    \label{fig:demo-ridge6}
+\end{figure}
+
+\paragraph*{Đánh giá chế độ định giá nhanh.}
+
+Do sử dụng tập thuộc tính khác và được huấn luyện riêng trên 1.875 mẫu, mô hình định giá nhanh được đánh giá độc lập với bốn mô hình sử dụng đầy đủ thuộc tính. Bảng~\ref{tab:quick-valuation} trình bày kết quả đánh giá độ chính xác của giá dự báo và mức bao phủ của khoảng dự đoán trên tập kiểm thử.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả đánh giá chế độ định giá nhanh trên tập kiểm thử.}
+    \label{tab:quick-valuation}
+    \begin{tabular}{lr}
+        \toprule
+        Chỉ số & Giá trị \\
+        \midrule
+        MAE (USD) & 21.914 \\
+        RMSE (USD) & 37.254 \\
+        $R^2$ & 0,8269 \\
+        MAPE & 11,68\% \\
+        Mức bao phủ danh nghĩa & 95\% \\
+        Mức bao phủ quan sát & 92,66\% (543/586) \\
+        Bán kính $q$ (USD) & 54.460 \\
+        Độ rộng trung bình (USD) & 108.921 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Mô hình định giá nhanh đạt MAE 21.914 USD và MAPE 11,68\%, trong khi LightGBM sử dụng đầy đủ thuộc tính đạt MAE 13.355 USD và MAPE 6,99\%. Như vậy, việc giảm số lượng thông tin đầu vào đi kèm với sự suy giảm độ chính xác dự báo trong thực nghiệm này. Kết quả phản ánh sự đánh đổi giữa độ thuận tiện khi nhập liệu và độ chính xác dự báo. Tuy nhiên, sự chênh lệch này không hoàn toàn xuất phát từ việc giảm số lượng thuộc tính, mà còn chịu ảnh hưởng của thuật toán hồi quy và kích thước tập huấn luyện.
+
+Đối với khoảng dự đoán, từ 469 sai số tuyệt đối trên tập hiệu chỉnh, phương pháp Split Conformal Prediction lựa chọn giá trị đứng thứ 447 sau khi sắp xếp tăng dần làm bán kính $q$. Bán kính thu được xấp xỉ 54.460 USD. Chẳng hạn, đối với một căn nhà có giá dự báo 200.000 USD, khoảng dự đoán tương ứng nằm trong khoảng từ 145.540 đến 254.460 USD.
+
+Trên 586 giao dịch thuộc tập kiểm thử, có 543 giao dịch mà giá bán thực tế nằm trong khoảng dự đoán, tương ứng với mức bao phủ quan sát 92,66\%, thấp hơn mức bao phủ danh nghĩa 95\% khoảng 2,34 điểm phần trăm. Bảo đảm lý thuyết của Split Conformal Prediction được phát biểu đối với xác suất bao phủ biên dưới giả thiết exchangeability, không phải mức bao phủ trên mọi tập kiểm thử hữu hạn hay xác suất bao phủ riêng cho từng căn nhà. Do đó, mức bao phủ quan sát có thể khác với mức bao phủ danh nghĩa.
+
+Nhìn chung, chế độ định giá nhanh cung cấp phương án ước lượng sơ bộ giá bất động sản với số lượng thông tin đầu vào hạn chế. Tuy nhiên, độ rộng khoảng dự đoán còn tương đối lớn và bán kính được sử dụng chung cho mọi căn nhà, chưa phản ánh được sự khác biệt về mức độ bất định giữa các giao dịch. Chế độ định giá đầy đủ vẫn phù hợp hơn khi người dùng có đủ thông tin và ưu tiên độ chính xác.

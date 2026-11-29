@@ -1,0 +1,131 @@
+\section{Cơ sở lý thuyết}
+\subsection{Bài toán hồi quy}
+Hồi quy (regression) là tác vụ học có giám sát nhằm dự đoán một đại lượng số từ các thuộc tính quan sát được. Trong bài toán định giá nhà, các thuộc tính như diện tích, chất lượng xây dựng và khu vực cung cấp thông tin đầu vào, trong khi giá bán thực tế là đại lượng cần dự đoán. Gọi tập dữ liệu huấn luyện là $\{(\mathbf{x}_i,y_i)\}_{i=1}^{n}$, trong đó $\mathbf{x}_i$ là vector đặc trưng của căn nhà thứ $i$ và $y_i$ là giá bán tương ứng. Mục tiêu là xây dựng một hàm $f$ sao cho giá trị $\hat y=f(\mathbf{x})$ gần với giá bán thực tế của những căn nhà chưa xuất hiện trong tập huấn luyện.
+
+Một mô hình có sai số nhỏ trên tập huấn luyện chưa chắc dự đoán tốt trên dữ liệu mới. Nếu mô hình quá đơn giản, nó có thể không biểu diễn được những quan hệ quan trọng trong dữ liệu (underfitting). Ngược lại, nếu mô hình quá phức tạp, nó có thể học cả những biến động riêng của tập huấn luyện thay vì quan hệ có khả năng khái quát hóa (overfitting). Vì vậy, việc xây dựng mô hình cần đi kèm với kiểm soát độ phức tạp và đánh giá trên dữ liệu không tham gia huấn luyện.
+
+\subsection{Tiền xử lý và biến đổi dữ liệu}
+\subsubsection{Dữ liệu khuyết thiếu và mã hóa thuộc tính}
+Dữ liệu thực tế có thể chứa các thuộc tính không được ghi nhận. Đối với thuộc tính số, một phương pháp xử lý là thay giá trị thiếu bằng trung vị của những giá trị quan sát được. Trung vị ít bị ảnh hưởng bởi các giá trị cực đoan hơn trung bình. Tuy nhiên, giá trị được điền không nhất thiết phản ánh giá trị thực tế. Do đó, một cột chỉ báo khuyết thiếu (missing indicator) có thể được bổ sung để mô hình nhận biết trường hợp giá trị ban đầu không được ghi nhận.
+
+Đối với thuộc tính danh mục không có thứ tự tự nhiên, việc gán trực tiếp các số nguyên cho từng danh mục có thể tạo ra quan hệ thứ tự không có ý nghĩa. One-hot encoding giải quyết vấn đề này bằng cách biểu diễn mỗi danh mục qua các cột chỉ báo nhị phân. Chẳng hạn, ba khu vực A, B và C lần lượt được biểu diễn bởi $(1,0,0)$, $(0,1,0)$ và $(0,0,1)$. Một số thuật toán, chẳng hạn LightGBM, có cơ chế xử lý trực tiếp thuộc tính danh mục mà không cần biểu diễn one-hot.
+
+\subsubsection{Chuẩn hóa và tạo đặc trưng}
+Các thuộc tính số có thể có đơn vị đo và phạm vi giá trị rất khác nhau. Chẳng hạn, diện tích nhà có thể đạt hàng nghìn foot vuông, trong khi chất lượng xây dựng được biểu diễn bằng một thang điểm nhỏ. Chuẩn hóa z-score biến đổi một giá trị $x$ thành
+\begin{equation}
+ x'=\frac{x-\mu}{s},
+\end{equation}
+trong đó $\mu$ và $s$ lần lượt là trung bình và độ lệch chuẩn của thuộc tính trên tập dữ liệu dùng để fit bộ biến đổi. Điều này đặc biệt hữu ích đối với các mô hình tuyến tính có regularization, bởi đơn vị đo ảnh hưởng đến độ lớn của hệ số và mức phạt tương ứng.
+
+Bên cạnh việc biến đổi các thuộc tính có sẵn, tạo đặc trưng (feature engineering) nhằm biểu diễn thêm những quan hệ có ý nghĩa từ dữ liệu ban đầu. Ví dụ, nếu ảnh hưởng của diện tích đến giá bán phụ thuộc vào chất lượng xây dựng, tích giữa diện tích và điểm chất lượng có thể được đưa vào làm một đặc trưng mới. Nhờ đó, mô hình tuyến tính có thể biểu diễn tương tác giữa hai thuộc tính mà dạng cộng tuyến tính ban đầu không biểu diễn được.
+
+\subsubsection{Nhận diện ngoại biên và biến đổi biến mục tiêu}
+Một giá trị ngoại biên (outlier) là một quan sát khác biệt đáng kể so với phần lớn dữ liệu theo tiêu chí đang xét. Phương pháp khoảng tứ phân vị (IQR) sử dụng phân vị thứ nhất $Q_1$ và phân vị thứ ba $Q_3$ để xác định khoảng $IQR=Q_3-Q_1$. Theo quy tắc thường dùng, những giá trị nằm ngoài khoảng $[Q_1-1.5IQR,Q_3+1.5IQR]$ được đánh dấu để xem xét. Tuy nhiên, ngoại biên không đồng nghĩa với dữ liệu sai; một căn nhà đặc biệt vẫn có thể có giá bán hợp lệ khác xa phần lớn giao dịch.
+
+Khi phân phối giá bán lệch phải, một số ít căn nhà có giá rất cao có thể ảnh hưởng mạnh đến quá trình tối thiểu hóa sai số bình phương. Với giá bán dương, phép biến đổi $z=\log y$ thu hẹp khoảng cách giữa các giá trị lớn và làm cho chênh lệch trên thang log phản ánh tỷ lệ giữa các mức giá. Mô hình học cách dự đoán $z$, sau đó kết quả được chuyển về đơn vị ban đầu bằng $\hat y=\exp(\hat z)$. Việc học trên thang log không bảo đảm sai số trên thang giá gốc luôn giảm.
+
+\subsection{Các mô hình hồi quy}
+\subsubsection{Hồi quy tuyến tính}
+Hồi quy tuyến tính biểu diễn giá trị dự đoán dưới dạng tổng có trọng số của các đặc trưng:
+\begin{equation}
+ \hat z=\mathbf{w}^{\top}\mathbf{x}+b,
+\end{equation}
+trong đó $\mathbf{w}$ là vector hệ số, $b$ là hệ số chặn và $z$ là biến mục tiêu trên thang được sử dụng để huấn luyện. Mỗi hệ số biểu diễn mức thay đổi của dự đoán khi đặc trưng tương ứng tăng một đơn vị và các đặc trưng khác được giữ cố định.
+
+Phương pháp bình phương tối thiểu xác định các hệ số bằng cách tối thiểu hóa tổng bình phương sai số trên tập huấn luyện. Tuy nhiên, khi các đặc trưng tương quan mạnh hoặc số lượng đặc trưng lớn, nhiều tổ hợp hệ số khác nhau có thể tạo ra dự đoán gần giống nhau trên tập huấn luyện. Khi đó, những thay đổi nhỏ trong dữ liệu có thể dẫn đến thay đổi lớn của hệ số. Regularization bổ sung một thành phần phạt vào hàm mục tiêu nhằm hạn chế vấn đề này.
+
+\subsubsection{Ridge Regression}
+Ridge Regression~\cite{ridge} bổ sung mức phạt dựa trên tổng bình phương các hệ số. Với $X$ là ma trận đặc trưng, $\mathbf{z}$ là vector mục tiêu và $\mathbf{1}$ là vector gồm các phần tử bằng 1, hàm mục tiêu có dạng
+\begin{equation}
+ L_{\rm Ridge}=\|\mathbf{z}-X\mathbf{w}-b\mathbf{1}\|_2^2+\alpha\|\mathbf{w}\|_2^2.
+\end{equation}
+Thành phần thứ nhất đo sai số dự đoán, còn thành phần thứ hai phạt các hệ số có độ lớn cao. Tham số $\alpha\geq 0$ điều chỉnh sự cân bằng giữa hai thành phần. Khi $\alpha=0$, bài toán trở về bình phương tối thiểu thông thường. Khi $\alpha$ tăng, mô hình ưu tiên những nghiệm có hệ số nhỏ hơn, ngay cả khi sai số huấn luyện tăng. Mức phạt quá lớn có thể khiến mô hình bỏ qua những quan hệ hữu ích. Vì vậy, $\alpha$ được lựa chọn thông qua đánh giá trên dữ liệu validation.
+
+\subsubsection{Lasso Regression và ElasticNet}
+Khác với Ridge, Lasso sử dụng mức phạt L1, tức tổng trị tuyệt đối của các hệ số. Đặc điểm quan trọng của mức phạt này là tại hệ số bằng 0, hàm trị tuyệt đối có điểm gấp khúc. Vì vậy, nếu mức giảm sai số do một hệ số khác 0 mang lại không đủ bù đắp mức phạt tăng thêm, nghiệm tối ưu có thể giữ hệ số đó đúng bằng 0. Lasso do đó có khả năng loại bỏ ảnh hưởng trực tiếp của một số đặc trưng khỏi mô hình. Ridge thường chỉ làm giảm độ lớn của hệ số thay vì tạo ra nhiều hệ số bằng 0.
+
+ElasticNet~\cite{elasticnet} kết hợp hai dạng regularization trên trong cùng một hàm mục tiêu:
+\begin{equation}
+\begin{aligned}
+ L_{\rm EN}={}&\frac{1}{2n}\|\mathbf{z}-X\mathbf{w}-b\mathbf{1}\|_2^2\\
+ &+\alpha r\|\mathbf{w}\|_1+\frac{\alpha(1-r)}{2}\|\mathbf{w}\|_2^2.
+\end{aligned}
+\end{equation}
+Trong đó $\alpha$ điều chỉnh cường độ regularization và $r\in[0,1]$ điều chỉnh tỷ lệ giữa hai mức phạt. Khi $r=1$, hàm mục tiêu có dạng Lasso; khi $r=0$, mô hình chỉ sử dụng mức phạt L2, tương ứng với dạng Ridge theo quy ước chuẩn hóa khác. Thành phần L1 tạo khả năng thu được nghiệm thưa, còn thành phần L2 giúp hạn chế sự thiếu ổn định khi nhiều đặc trưng tương quan với nhau.
+
+\subsubsection{Cây hồi quy}
+Cây hồi quy (regression tree) xây dựng hàm dự đoán bằng cách phân chia không gian đặc trưng thành các vùng. Tại mỗi nút, cây lựa chọn một điều kiện phân chia, chẳng hạn diện tích sinh hoạt có vượt quá một ngưỡng hay không. Các mẫu được đưa vào hai nút con tương ứng với kết quả của điều kiện. Quá trình này tiếp tục cho đến khi đạt điều kiện dừng.
+
+Với tiêu chí sai số bình phương, dự đoán tại một lá chứa tập mẫu $S$ là trung bình $\bar z_S$ của các giá trị mục tiêu tại lá đó. Độ không đồng nhất của nút được đo bằng $E(S)=\sum_{i\in S}(z_i-\bar z_S)^2$. Một phép chia tạo ra hai tập $S_L,S_R$ có mức giảm sai số
+\begin{equation}
+ \Delta=E(S)-E(S_L)-E(S_R).
+\end{equation}
+Cây ưu tiên phép chia có mức giảm sai số lớn. Khi dự đoán một mẫu mới, các điều kiện từ nút gốc đến lá xác định giá trị dự đoán tương ứng. Cây có thể biểu diễn quan hệ phi tuyến và tương tác giữa các thuộc tính mà không cần chỉ định trước dạng hàm. Tuy nhiên, một cây quá sâu có thể tạo ra các lá chứa rất ít mẫu và trở nên nhạy cảm với dữ liệu huấn luyện.
+
+\subsubsection{Random Forest}
+Random Forest~\cite{randomforest} hạn chế sự phụ thuộc vào một cây đơn lẻ bằng cách xây dựng nhiều cây hồi quy. Mỗi cây được huấn luyện trên một mẫu bootstrap, tức tập mẫu được lấy ngẫu nhiên có hoàn lại từ tập huấn luyện. Tại mỗi nút, thuật toán có thể giới hạn các đặc trưng được xét vào một tập con ngẫu nhiên, tùy theo cấu hình. Hai cơ chế này tạo ra sự khác biệt giữa các cây.
+
+Với $B$ cây hồi quy $h_1,\ldots,h_B$, dự đoán của Random Forest trên thang mục tiêu được xác định bởi
+\begin{equation}
+ F(\mathbf{x})=\frac{1}{B}\sum_{t=1}^{B}h_t(\mathbf{x}).
+\end{equation}
+Việc lấy trung bình làm giảm ảnh hưởng của những sai lệch riêng của từng cây, đặc biệt khi các dự đoán của chúng không tương quan hoàn toàn. Tuy nhiên, vì giá trị tại các lá được suy ra từ những mẫu đã quan sát, Random Forest thường gặp hạn chế khi phải ngoại suy ra ngoài phạm vi giá trị mục tiêu trong dữ liệu huấn luyện.
+
+\subsubsection{Gradient Boosting và LightGBM}
+Random Forest xây dựng nhiều cây rồi kết hợp dự đoán bằng trung bình. Gradient Boosting sử dụng một cách tiếp cận khác: xây dựng mô hình theo từng bước, trong đó mỗi cây mới được học để hiệu chỉnh sai sót của mô hình hiện tại.
+
+Xét hàm mất mát bình phương $\ell(z,F)=\frac12(z-F)^2$. Mô hình ban đầu $F_0$ có thể được chọn là trung bình các giá trị mục tiêu. Tại bước thứ $t$, gradient âm của hàm mất mát đối với dự đoán hiện tại là
+\begin{equation}
+ -\frac{\partial\ell(z_i,F)}{\partial F}\bigg|_{F=F_{t-1}(\mathbf{x}_i)}=z_i-F_{t-1}(\mathbf{x}_i).
+\end{equation}
+Với mất mát bình phương, đại lượng này chính là phần dư. Một cây mới $h_t$ được huấn luyện để xấp xỉ các phần dư, sau đó được bổ sung vào mô hình:
+\begin{equation}
+ F_t(\mathbf{x})=F_{t-1}(\mathbf{x})+\eta h_t(\mathbf{x}),
+\end{equation}
+trong đó $\eta$ là learning rate. Ví dụ, nếu mô hình dự đoán thấp hơn giá trị mục tiêu ở một nhóm mẫu, cây mới có thể học một hiệu chỉnh dương cho nhóm đó. Learning rate nhỏ giới hạn mức hiệu chỉnh ở mỗi bước, nhưng thường đòi hỏi nhiều cây hơn.
+
+LightGBM~\cite{lgbm,lgbmdocs} là một thư viện hiện thực Gradient Boosting Decision Tree với các kỹ thuật giúp tăng hiệu quả xây dựng cây. Thay vì khảo sát trực tiếp mọi giá trị số khác nhau khi tìm ngưỡng phân chia, phương pháp histogram đưa các giá trị đặc trưng vào một số hữu hạn các khoảng (bin), tổng hợp thông tin gradient và thông tin đạo hàm bậc hai trong mỗi khoảng. Các thống kê tích lũy trên histogram được dùng để đánh giá các ngưỡng ứng viên, qua đó giảm chi phí tìm phép chia.
+
+LightGBM phát triển cây theo chiến lược leaf-wise. Sau khi xác định phép chia tốt nhất của từng lá có thể mở rộng, thuật toán lựa chọn lá có mức cải thiện hàm mục tiêu lớn nhất để chia tiếp. Khác với cách mở rộng theo từng tầng (level-wise), các nhánh của cây leaf-wise có thể phát triển đến độ sâu khác nhau. Chiến lược này tập trung khả năng biểu diễn của cây vào những vùng có mức cải thiện lớn, nhưng cũng có nguy cơ overfitting khi dữ liệu ít. Số lá tối đa, số mẫu tối thiểu tại lá, learning rate và số cây là các siêu tham số quan trọng để kiểm soát quá trình học.
+
+\subsection{Đánh giá và lựa chọn mô hình}
+\subsubsection{Các thang đo đánh giá}
+Gọi $y_i$ là giá bán thực tế, $\hat y_i$ là giá dự đoán trên thang USD, $e_i=y_i-\hat y_i$ là sai số và $n$ là số mẫu đánh giá. Bốn thang đo được sử dụng gồm
+\begin{align*}
+ \mathrm{MAE}&=\frac{1}{n}\sum_{i=1}^n|e_i|,\\
+ \mathrm{RMSE}&=\sqrt{\frac{1}{n}\sum_{i=1}^n e_i^2},\\
+ R^2&=1-\frac{\sum_{i=1}^n e_i^2}{\sum_{i=1}^n(y_i-\bar y)^2},\\
+ \mathrm{MAPE}&=\frac{100}{n}\sum_{i=1}^n\left|\frac{e_i}{y_i}\right|,
+\end{align*}
+trong đó $\bar y$ là trung bình giá bán thực tế trên tập đánh giá; $R^2$ được xác định khi mẫu số khác 0 và MAPE yêu cầu giá thực tế khác 0.
+
+MAE đo độ lệch tuyệt đối trung bình theo USD, do đó có cách diễn giải trực tiếp trong bài toán định giá. RMSE cũng có đơn vị USD nhưng nhạy hơn với sai số lớn do bình phương sai số trước khi lấy trung bình. MAPE biểu diễn sai số tương đối trung bình theo phần trăm giá thực tế, giúp xem xét sai số trong tương quan với mức giá của căn nhà, nhưng dễ bị ảnh hưởng bởi những giá trị mục tiêu nhỏ. Hệ số $R^2$ so sánh tổng sai số bình phương của mô hình với dự đoán hằng bằng trung bình giá thực tế trên tập đánh giá. Giá trị bằng 1 tương ứng với dự đoán hoàn hảo; giá trị âm có thể xuất hiện khi mô hình có tổng sai số bình phương lớn hơn mốc so sánh này. Vì mỗi thang đo phản ánh một khía cạnh khác nhau, việc sử dụng đồng thời cả bốn cung cấp thông tin đầy đủ hơn so với một thang đo đơn lẻ.
+
+\subsubsection{K-fold Cross-validation}
+Để đánh giá khả năng khái quát hóa mà không phụ thuộc quá nhiều vào một lần chia dữ liệu, K-fold cross-validation phân chia tập dữ liệu phát triển thành $K$ phần không giao nhau. Tại mỗi lượt, một phần được sử dụng làm validation và $K-1$ phần còn lại được sử dụng để huấn luyện. Quá trình được lặp lại sao cho mỗi phần đảm nhận vai trò validation đúng một lần. Điểm đánh giá của cấu hình là trung bình các điểm thu được qua $K$ lượt.
+
+Mọi thao tác học thông tin từ dữ liệu, chẳng hạn tính trung vị, tính thống kê chuẩn hóa hoặc xác định tập danh mục, sẽ được fit riêng trên phần huấn luyện của mỗi lượt. Nếu các thống kê được tính trước trên toàn bộ dữ liệu phát triển, thông tin từ validation sẽ tham gia quá trình xây dựng mô hình, gây rò rỉ dữ liệu (data leakage). Tập holdout được giữ ngoài quá trình lựa chọn cấu hình để đánh giá mô hình sau khi hoàn tất lựa chọn.
+
+\subsubsection{Lựa chọn siêu tham số}
+Siêu tham số (hyperparameter) là các đại lượng quy định cấu hình hoặc quá trình học của mô hình, chẳng hạn cường độ regularization của Ridge hay số lá tối đa của LightGBM. Khác với hệ số hồi quy hoặc giá trị dự đoán tại lá, chúng không được xác định trực tiếp trong quá trình fit thông thường.
+
+Grid Search khảo sát toàn bộ tổ hợp trong một lưới giá trị đã định trước. Phương pháp này thích hợp khi số lượng siêu tham số và số giá trị ứng viên tương đối nhỏ. Randomized Search chỉ lấy mẫu một số hữu hạn cấu hình từ không gian tìm kiếm, giúp giới hạn chi phí khi số tổ hợp lớn. Với mỗi cấu hình, cross-validation cung cấp một ước lượng hiệu quả dự đoán để làm căn cứ lựa chọn. Sau khi lựa chọn cấu hình, mô hình được fit lại trên tập dữ liệu phát triển trước khi đánh giá trên holdout.
+
+\subsection{Khoảng dự đoán Split Conformal}
+Giá dự đoán của mô hình là một ước lượng điểm, không thể hiện trực tiếp mức độ bất định của giá bán thực tế. Hai căn nhà có cùng giá dự đoán vẫn có thể được bán với giá khác nhau do những yếu tố chưa được quan sát. Khoảng dự đoán (prediction interval) nhằm cung cấp thêm một miền giá trị có khả năng chứa giá bán của một giao dịch mới, thay vì chỉ cung cấp một giá trị duy nhất.
+
+Split Conformal Prediction~\cite{conformal} xây dựng khoảng dự đoán từ sai số thực nghiệm trên một tập hiệu chỉnh (calibration set) tách biệt với tập huấn luyện. Trước tiên, mô hình được huấn luyện và cố định. Với mỗi mẫu calibration, tính điểm không phù hợp bằng sai số tuyệt đối $r_i=|y_i-\hat y_i|$. Gọi $r_{(1)}\leq\cdots\leq r_{(n)}$ là các sai số đã sắp xếp. Với mức không bao phủ $\alpha$, xác định
+\begin{equation}
+ k=\left\lceil(n+1)(1-\alpha)\right\rceil,\qquad q=r_{(k)},
+\end{equation}
+khi $k\leq n$. Giá trị $q$ được sử dụng làm bán kính của khoảng dự đoán. Đối với giá bán không âm, khoảng dự đoán tại đầu vào mới $\mathbf{x}$ là
+\begin{equation}
+ C(\mathbf{x})=[\max(0,f(\mathbf{x})-q),\ f(\mathbf{x})+q],
+\end{equation}
+trong đó $f$ trả về giá dự đoán trên thang USD.
+
+Dưới giả thiết các mẫu calibration và mẫu mới có tính hoán đổi (exchangeability), phương pháp bảo đảm xác suất bao phủ biên ít nhất $1-\alpha$:
+\begin{equation}
+ \Pr\{Y_{\rm new}\in C(X_{\rm new})\}\geq 1-\alpha.
+\end{equation}
+Với $\alpha=0.05$, mức bao phủ danh nghĩa là 95\%. Điều này không có nghĩa mỗi căn nhà cụ thể đều có xác suất bao phủ có điều kiện bằng 95\%, cũng không bảo đảm đúng 95\% mẫu trong mọi tập kiểm thử hữu hạn. Khoảng dự đoán trên sử dụng cùng bán kính $q$ cho mọi đầu vào, vì vậy chưa phản ánh sự khác biệt về độ bất định giữa các nhóm nhà.

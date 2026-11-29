@@ -1,12 +1,5 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.vscode/
 *.py[cod]
-.ipynb_checkpoints/
-*.joblib
-*.pkl
-report/*.aux
-report/*.log
-report/*.out
-report/*.toc
-report/*.synctex.gz

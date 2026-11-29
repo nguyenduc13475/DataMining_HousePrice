@@ -1,4 +1,4 @@
-quality,count,median,mean
+feature,count,median,mean
 1,4,50150.0,48725.0
 2,10,50750.0,50122.9
 3,30,80250.0,84987.96666666666

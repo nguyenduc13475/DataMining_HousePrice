@@ -1,4 +1,5 @@
 """Shared data loaders, study metadata, and presentation helpers."""
+
 from __future__ import annotations
 
 import json
@@ -8,39 +9,55 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-LESSONS = ROOT / "docs" / "tutorials"
 
+# Central registry of source, stored CV results, and display metadata.
 MODELS = {
     "Ridge": {
-        "owner": "Member A", "metrics": "results/member_a/ridge_metrics.json",
-        "title": "Ridge Regression", "type": "Tuyến tính · regularization L2",
+        "metrics": "results/research/ridge_metrics.json",
+        "source": "src/training/train_ridge.py",
+        "tuning_csv": "results/research/ridge_cv_log.csv",
+        "title": "Ridge Regression",
+        "type": "Tuyến tính · regularization L2",
         "preprocessing": "Numeric: median + missing indicators + StandardScaler. Categorical: Unknown + OneHotEncoder.",
         "intuition": "Tìm một mặt phẳng dự đoán và phạt hệ số lớn. Hệ số được co nhỏ, giúp ổn định khi predictors tương quan.",
-        "explain_key": "top_coefficients_by_absolute_value", "explain_value": "coefficient",
-        "explain_label": "Hệ số đã chuẩn hóa (target log1p)",
+        "explain_key": "top_coefficients_by_absolute_value",
+        "explain_value": "coefficient",
+        "explain_label": "Hệ số trên thang target được chọn",
     },
     "Random Forest": {
-        "owner": "Member A", "metrics": "results/member_a/random_forest_metrics.json",
-        "title": "Random Forest Regressor", "type": "Ensemble cây · bagging",
-        "preprocessing": "Numeric: median + missing indicators. Categorical: Unknown + OrdinalEncoder. Không scale.",
+        "metrics": "results/research/random_forest_metrics.json",
+        "source": "src/training/train_random_forest.py",
+        "tuning_csv": "results/research/random_forest_cv_results.csv",
+        "title": "Random Forest Regressor",
+        "type": "Ensemble cây · bagging",
+        "preprocessing": "Numeric: median + missing indicators. Categorical: Unknown + OneHotEncoder. Không scale.",
         "intuition": "Huấn luyện nhiều cây trên bootstrap samples và trung bình các dự đoán. Tập biến ngẫu nhiên giúp giảm tương quan giữa các cây.",
-        "explain_key": "feature_importance_top20", "explain_value": "importance",
+        "explain_key": "feature_importance_top20",
+        "explain_value": "importance",
         "explain_label": "Importance theo impurity",
     },
     "ElasticNet": {
-        "owner": "Member B", "metrics": "results/member_b/elasticnet_metrics.json",
-        "title": "ElasticNet", "type": "Tuyến tính · regularization L1 + L2",
+        "metrics": "results/research/elasticnet_metrics.json",
+        "source": "src/training/train_elasticnet.py",
+        "tuning_csv": "results/research/elasticnet_cv_log.csv",
+        "title": "ElasticNet",
+        "type": "Tuyến tính · regularization L1 + L2",
         "preprocessing": "Numeric: median + missing indicators + StandardScaler. Categorical: Unknown + OneHotEncoder.",
         "intuition": "Kết hợp Ridge và Lasso. L1 có thể đưa hệ số về 0; L2 giúp các biến tương quan chia sẻ tín hiệu ổn định hơn.",
-        "explain_key": "coefficients.top15_by_abs", "explain_value": "coef",
-        "explain_label": "Hệ số đã chuẩn hóa (target log1p)",
+        "explain_key": "coefficients.top15_by_abs",
+        "explain_value": "coefficient",
+        "explain_label": "Hệ số trên thang target được chọn",
     },
     "LightGBM": {
-        "owner": "Member B", "metrics": "results/member_b/lightgbm_metrics.json",
-        "title": "LightGBM Regressor", "type": "Ensemble cây · gradient boosting",
+        "metrics": "results/research/lightgbm_metrics.json",
+        "source": "src/training/train_lightgbm.py",
+        "tuning_csv": "results/research/lightgbm_cv_results.csv",
+        "title": "LightGBM Regressor",
+        "type": "Ensemble cây · gradient boosting",
         "preprocessing": "Numeric NaN giữ nguyên. Categorical dùng pandas category. Không scale.",
         "intuition": "Thêm cây tuần tự để sửa sai số còn lại. Histogram tăng tốc chia nhánh; leaf-wise cần giới hạn số lá và regularization.",
-        "explain_key": "importance_top20_gain", "explain_value": "gain_pct",
+        "explain_key": "importance_top20_gain",
+        "explain_value": "gain_pct",
         "explain_label": "Gain importance (%)",
     },
 }
@@ -56,19 +73,81 @@ def load_data():
     return X, y, dev_idx, test_idx
 
 
-@st.cache_data(show_spinner=False)
 def load_results():
     output = {}
     for name, info in MODELS.items():
         path = ROOT / info["metrics"]
         if path.exists():
-            output[name] = json.loads(path.read_text(encoding="utf-8"))
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            params = payload.get("best_params", {})
+            if params.get("feature_mode") in (
+                "none",
+                "nonlinear",
+                "all",
+            ) and params.get("target_transform") in ("log", "identity"):
+                output[name] = payload
     return output
 
 
-@st.cache_data(show_spinner=False)
 def read_csv(relative_path: str):
     return pd.read_csv(ROOT / relative_path)
+
+
+def load_tuning_frame(name):
+    if name in ("Ridge", "ElasticNet"):
+        slug = name.lower()
+        frame = pd.concat(
+            [
+                read_csv(f"results/research/{slug}_cv_{target}.csv")
+                for target in ("log", "identity")
+            ],
+            ignore_index=True,
+        )
+        frame["feature_mode"] = frame[
+            "param_regressor__preprocess__feature_builder__mode"
+        ]
+    else:
+        frame = read_csv(MODELS[name]["tuning_csv"])
+    frame = frame.sort_values("cv_mae", kind="stable").reset_index(drop=True)
+    frame["global_rank"] = frame["cv_mae"].rank(method="min").astype(int)
+    return frame
+
+
+def full_table(frame, important=(), height=450):
+    """Show every row and column; pin and highlight the important headers."""
+    frame = frame.copy()
+    first = [c for c in important if c in frame.columns]
+    order = first + [c for c in frame.columns if c not in first]
+    config = {
+        c: st.column_config.Column(label=f"★ {c}", pinned=True) for c in first[:2]
+    }
+    config.update({c: st.column_config.Column(label=f"★ {c}") for c in first[2:]})
+    st.caption(
+        f"{len(frame):,} dòng · {len(frame.columns)} cột"
+        + (" · ★ Cột đáng chú ý" if first else "")
+    )
+    st.dataframe(
+        frame,
+        column_order=order,
+        column_config=config,
+        width="stretch",
+        height=height,
+        hide_index=True,
+    )
+
+
+def tuning_table(frame):
+    frame = frame.rename(
+        columns={
+            c: c.removeprefix("param_regressor__estimator__")
+            for c in frame
+            if c.startswith("param_regressor__estimator__")
+        }
+    )
+    full_table(
+        frame,
+        ["global_rank", "cv_mae", "cv_mae_std", "target_transform", "feature_mode"],
+    )
 
 
 def currency(value: float) -> str:
@@ -95,17 +174,9 @@ def page_hero(eyebrow: str, title: str, description: str, number: str | None = N
 def scope_notice():
     st.markdown(
         '<div class="scope-note"><b>Phạm vi:</b> dữ liệu giao dịch lịch sử tại Ames, Iowa; giá bằng USD. '
-        'Nghiên cứu này không định giá hiện tại và không đại diện thị trường Việt Nam.</div>',
+        "Nghiên cứu này không định giá hiện tại và không đại diện thị trường Việt Nam.</div>",
         unsafe_allow_html=True,
     )
-
-
-def lesson(filename: str):
-    path = LESSONS / filename
-    if path.exists():
-        st.markdown(path.read_text(encoding="utf-8"))
-    else:
-        st.warning(f"Chưa có tài liệu hướng dẫn: {filename}")
 
 
 def figure(filename: str, caption: str | None = None):
@@ -123,23 +194,99 @@ def metric_table(results: dict) -> pd.DataFrame:
             continue
         item = results[name]
         cv = item.get("cv_mae", {})
-        rows.append({
-            "Thuật toán": name,
-            "CV MAE ± SD (USD)": f"{currency(cv.get('mean', float('nan')))} ± {currency(cv.get('std', float('nan')))}",
-            "Holdout MAE": currency(item["test_mae"]),
-            "Holdout RMSE": currency(item["test_rmse"]),
-            "R²": f"{item['test_r2']:.3f}",
-            "MAPE": f"{item.get('test_mape_pct', float('nan')):.2f}%",
-        })
+        rows.append(
+            {
+                "Thuật toán": name,
+                "Feature mode": item["best_params"]["feature_mode"],
+                "Target": item["best_params"]["target_transform"],
+                "CV MAE ± SD (USD)": f"{currency(cv.get('mean', float('nan')))} ± {currency(cv.get('std', float('nan')))}",
+                "Holdout MAE": currency(item["test_mae"]),
+                "Holdout RMSE": currency(item["test_rmse"]),
+                "R²": f"{item['test_r2']:.3f}",
+                "MAPE": f"{item.get('test_mape_pct', float('nan')):.2f}%",
+            }
+        )
     return pd.DataFrame(rows)
 
 
 def explainability_data(name: str, payload: dict) -> pd.DataFrame:
     key = MODELS[name]["explain_key"]
-    entries = payload.get("coefficients", {}).get("top15_by_abs", []) if key == "coefficients.top15_by_abs" else payload.get(key, [])
+    entries = (
+        payload.get("top_coefficients_by_absolute_value", [])
+        or payload.get("coefficients", {}).get("top15_by_abs", [])
+        if key == "coefficients.top15_by_abs"
+        else payload.get(key, [])
+    )
     if not entries:
         return pd.DataFrame()
-    return pd.DataFrame(entries).head(15).set_index("feature")[[MODELS[name]["explain_value"]]]
+    return (
+        pd.DataFrame(entries)
+        .rename(columns={"coef": "coefficient"})
+        .set_index("feature")[[MODELS[name]["explain_value"]]]
+    )
+
+
+def render_explainability(name: str, payload: dict):
+    import altair as alt
+
+    importance = explainability_data(name, payload)
+    if importance.empty:
+        return
+
+    value = importance.columns[0]
+    frame = importance.reset_index().rename(columns={value: "value"})
+    linear = name in ("Ridge", "ElasticNet")
+    frame = frame.sort_values("value", key=abs if linear else None, ascending=False)
+    order = frame["feature"].tolist()
+
+    if linear:
+        scale = (
+            "log(SalePrice)"
+            if payload["best_params"]["target_transform"] == "log"
+            else "SalePrice (USD)"
+        )
+        title = f"{len(frame)} hệ số hồi quy có độ lớn cao nhất"
+        axis_title = f"Hệ số hồi quy · {scale}"
+        color = alt.condition(
+            alt.datum.value < 0, alt.value("#c27b4c"), alt.value("#365a49")
+        )
+    else:
+        title = f"{len(frame)} đặc trưng có importance cao nhất"
+        axis_title = (
+            "Gain importance (%)" if name == "LightGBM" else "Impurity importance"
+        )
+        color = alt.value("#365a49")
+
+    st.subheader(title)
+    chart = (
+        alt.Chart(frame)
+        .mark_bar(size=18)
+        .encode(
+            y=alt.Y(
+                "feature:N",
+                sort=order,
+                title=None,
+                axis=alt.Axis(labelLimit=500, labelFontSize=12),
+            ),
+            x=alt.X("value:Q", title=axis_title, scale=alt.Scale(zero=True, nice=True)),
+            color=color,
+            tooltip=[
+                alt.Tooltip("feature:N", title="Đặc trưng"),
+                alt.Tooltip("value:Q", title=axis_title, format=".6g"),
+            ],
+        )
+        .properties(height=max(180, 27 * len(frame)))
+    )
+    st.altair_chart(chart, width="stretch")
+    if linear:
+        st.caption(
+            "Xanh: hệ số dương · Cam: hệ số âm. Độ lớn hệ số không đồng nghĩa với feature importance."
+        )
+    else:
+        st.caption("Importance theo mô hình, không phải tác động nhân quả.")
+    full_table(
+        frame.rename(columns={"value": axis_title}), ["feature", axis_title], height=280
+    )
 
 
 def inject_design():

@@ -1,0 +1,33 @@
+\section{Mở đầu}
+
+\subsection{Đặt vấn đề}
+
+Trong lĩnh vực bất động sản, giá bán là một trong những yếu tố quan trọng ảnh hưởng đến quyết định giao dịch của các bên tham gia thị trường. Tuy nhiên, việc định giá bất động sản gặp nhiều khó khăn do giá bán phụ thuộc đồng thời vào nhiều yếu tố như vị trí, diện tích, chất lượng xây dựng, năm xây dựng và các tiện ích đi kèm. Mối quan hệ giữa các yếu tố này và giá bán có thể mang tính phi tuyến và khó xác định khi khảo sát từng thuộc tính riêng lẻ.
+
+Khai phá dữ liệu cung cấp một hướng tiếp cận thông qua việc phân tích các giao dịch trong quá khứ nhằm tìm ra mối liên hệ giữa đặc điểm của bất động sản và giá bán. Vấn đề đặt ra là làm thế nào để khai thác hiệu quả những thông tin này nhằm đưa ra dự báo có độ chính xác cao, đồng thời thể hiện được mức độ bất định của kết quả định giá.
+
+\subsection{Tổng quan đề tài}
+
+Để giải quyết bài toán trên, nhóm sử dụng tập dữ liệu Ames Housing và khảo sát bốn mô hình hồi quy gồm Ridge Regression, ElasticNet, Random Forest và LightGBM. Quá trình thực nghiệm bao gồm phân tích và tiền xử lý dữ liệu, xây dựng đặc trưng, huấn luyện, so sánh và diễn giải kết quả của các mô hình. Trên cơ sở kết quả thực nghiệm, nhóm xây dựng ứng dụng định giá bất động sản bằng Streamlit, cung cấp giá dự báo kèm khoảng dự đoán.
+
+\subsection{Mục đích và mục tiêu nghiên cứu}
+
+Mục đích của đề tài là ứng dụng các phương pháp khai phá dữ liệu để dự báo giá bất động sản và hỗ trợ người dùng tham khảo giá bán của căn nhà.
+
+Các mục tiêu cụ thể bao gồm:
+
+\begin{itemize}
+    \item Khảo sát đặc điểm, phân phối và các vấn đề của tập dữ liệu Ames Housing.
+    \item Xây dựng quy trình tiền xử lý và xây dựng đặc trưng.
+    \item Huấn luyện và lựa chọn cấu hình mô hình bằng cross-validation.
+    \item So sánh các mô hình thông qua MAE, RMSE, $R^2$ và MAPE; phân tích sai số và mức độ quan trọng của các đặc trưng.
+    \item Xây dựng ứng dụng định giá bất động sản, cung cấp giá dự báo và khoảng dự đoán với mức bao phủ danh nghĩa 95\% trong chức năng định giá nhanh.
+\end{itemize}
+
+\subsection{Đối tượng và phạm vi nghiên cứu}
+
+Đối tượng nghiên cứu là các phương pháp tiền xử lý dữ liệu, xây dựng đặc trưng và hồi quy trong bài toán dự báo giá bất động sản.
+
+Phạm vi thực nghiệm giới hạn trong tập dữ liệu Ames Housing, gồm 2.930 giao dịch nhà ở tại thành phố Ames, bang Iowa, Hoa Kỳ, với 79 thuộc tính đầu vào sau khi loại bỏ các thuộc tính nhận dạng và biến mục tiêu. Giá bán được biểu diễn bằng đơn vị USD.
+
+Đề tài chỉ xét các đặc điểm bất động sản được ghi nhận trong tập dữ liệu, không xét đến thông tin địa lý bổ sung hay biến động kinh tế vĩ mô. Do đó, kết quả thực nghiệm không trực tiếp đại diện cho thị trường bất động sản tại các khu vực hoặc thời điểm khác.

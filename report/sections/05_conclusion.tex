@@ -1,0 +1,31 @@
+\section{Kết luận và hướng phát triển đề tài}
+
+\subsection{Kết luận}
+
+Đề tài đã xây dựng hệ thống dự báo giá bất động sản dựa trên tập dữ liệu Ames Housing, thực hiện các bước của quy trình khám phá tri thức từ phân tích dữ liệu, tiền xử lý, xây dựng đặc trưng, huấn luyện và đánh giá mô hình đến phát triển ứng dụng định giá.
+
+Thông qua quá trình phân tích dữ liệu và diễn giải mô hình, nhóm nhận thấy chất lượng tổng thể, diện tích sinh hoạt và khu vực của căn nhà là những thuộc tính có vai trò quan trọng trong dự báo giá bán. Kết quả thực nghiệm cũng cho thấy hiệu quả của việc xây dựng đặc trưng và biến đổi logarit giá bán phụ thuộc vào thuật toán hồi quy được sử dụng.
+
+Trong bốn mô hình được khảo sát gồm Ridge, ElasticNet, Random Forest và LightGBM, LightGBM đạt MAE trung bình thấp nhất qua cross-validation (13.591 USD). Trên tập kiểm thử gồm 586 giao dịch, mô hình đạt MAE 13.355 USD, MAPE 6,99\% và $R^2=0,9434$. Tuy nhiên, kết quả phân tích độ nhạy cho thấy thứ hạng giữa các mô hình có thể thay đổi khi xét đến ảnh hưởng của các giao dịch có sai số lớn.
+
+Kết quả nghiên cứu được tích hợp vào ứng dụng Streamlit với hai chế độ định giá. Chế độ định giá đầy đủ khai thác toàn bộ các thuộc tính đầu vào của mô hình, trong khi chế độ định giá nhanh sử dụng sáu thuộc tính nhằm giảm yêu cầu nhập liệu. Việc tích hợp Split Conformal Prediction vào chế độ định giá nhanh giúp người dùng có thêm thông tin về mức độ bất định của giá dự báo.
+
+\subsection{Hạn chế}
+
+Tập dữ liệu nghiên cứu chỉ bao gồm các giao dịch lịch sử tại thành phố Ames, do đó kết quả thực nghiệm chưa phản ánh được khả năng dự báo tại các thị trường bất động sản khác hoặc trong những giai đoạn có biến động về giá. Bên cạnh đó, thông tin vị trí chủ yếu được biểu diễn thông qua tên khu vực, chưa xét đến tọa độ địa lý, khoảng cách đến trung tâm và các tiện ích xung quanh.
+
+Về phương pháp thực nghiệm, đề tài chưa khảo sát riêng ảnh hưởng của việc chọn lọc đặc trưng đến độ chính xác dự báo. Khả năng khái quát của các mô hình trên dữ liệu thuộc những giai đoạn hoặc khu vực địa lý khác cũng chưa được đánh giá. Tập kiểm thử đã được sử dụng để phân tích kết quả trong quá trình phát triển đề tài, vì vậy cần thêm dữ liệu độc lập để kiểm chứng các kết luận thực nghiệm.
+
+Đối với chế độ định giá nhanh, khoảng dự đoán có độ rộng trung bình 108.921 USD và mức bao phủ quan sát đạt 92,66\%, thấp hơn mức bao phủ danh nghĩa 95\%. Việc sử dụng chung một bán kính cho mọi dự báo chưa phản ánh được sự khác biệt về mức độ bất định giữa các bất động sản.
+
+\subsection{Hướng phát triển}
+
+Từ những hạn chế trên, đề tài có thể được phát triển theo các hướng sau:
+
+\begin{itemize}
+    \item Mở rộng tập dữ liệu sang các khu vực địa lý và giai đoạn giao dịch khác, từ đó đánh giá khả năng khái quát của mô hình trước sự thay đổi của thị trường bất động sản.
+    \item Bổ sung các đặc trưng vị trí định lượng như khoảng cách đến trung tâm, trường học, bệnh viện và các tiện ích công cộng nhằm cải thiện khả năng biểu diễn thông tin vị trí.
+    \item Khảo sát các phương pháp chọn lọc đặc trưng và so sánh những mô hình sử dụng các tập thuộc tính có kích thước khác nhau, đặc biệt đối với chế độ định giá nhanh.
+    \item Khảo sát thêm các phương pháp kết hợp mô hình như Stacking nhằm tận dụng ưu điểm của các thuật toán hồi quy khác nhau.
+    \item Nghiên cứu các phương pháp xây dựng khoảng dự đoán có độ rộng thay đổi theo đặc điểm của từng bất động sản, chẳng hạn Conformalized Quantile Regression, nhằm cải thiện tính hữu ích của khoảng dự đoán.
+\end{itemize}

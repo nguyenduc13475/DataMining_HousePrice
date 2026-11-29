@@ -1,0 +1,11 @@
+\contentsline {table}{\numberline {1}{\ignorespaces Một số thuộc tính trong tập dữ liệu Ames Housing}}{15}{table.caption.1}%
+\contentsline {table}{\numberline {2}{\ignorespaces Các phương án xây dựng đặc trưng}}{17}{table.caption.2}%
+\contentsline {table}{\numberline {3}{\ignorespaces Phương pháp tiền xử lý tương ứng với từng mô hình}}{17}{table.caption.3}%
+\contentsline {table}{\numberline {4}{\ignorespaces Thống kê giá bán trên development (USD)}}{20}{table.caption.4}%
+\contentsline {table}{\numberline {5}{\ignorespaces Cấu hình được lựa chọn theo CV MAE}}{22}{table.caption.8}%
+\contentsline {table}{\numberline {6}{\ignorespaces Kết quả 5-fold CV trên development (MAE, SD và RMSE: USD)}}{22}{table.caption.9}%
+\contentsline {table}{\numberline {7}{\ignorespaces Kết quả trên 586 mẫu holdout (MAE và RMSE: USD)}}{22}{table.caption.10}%
+\contentsline {table}{\numberline {8}{\ignorespaces CV MAE theo phương án xây dựng đặc trưng (USD)}}{23}{table.caption.12}%
+\contentsline {table}{\numberline {9}{\ignorespaces CV MAE khi so sánh thang mục tiêu (USD)}}{23}{table.caption.13}%
+\contentsline {table}{\numberline {10}{\ignorespaces Phân tích hậu kiểm khi bỏ một mẫu có diện tích trên 4.000 ft$^2$ (USD)}}{25}{table.caption.15}%
+\contentsline {table}{\numberline {11}{\ignorespaces Kết quả đánh giá chế độ định giá nhanh trên tập kiểm thử.}}{28}{table.caption.20}%

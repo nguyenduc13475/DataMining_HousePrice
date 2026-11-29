@@ -1,0 +1,598 @@
+{
+  "model": "Random Forest Regressor (scikit-learn)",
+  "preprocessing": "Row-wise FeatureBuilder; numeric median imputation with missing indicators; categorical Unknown fill and OneHotEncoder. No numeric scaling. Fitted independently within each CV fold.",
+  "feature_counts": {
+    "raw": 79,
+    "before_encoding": 91,
+    "after_encoding": 357
+  },
+  "selection_policy": "Select the combination of forest hyperparameters, feature mode and target transformation with the lowest mean development CV MAE in USD. Identical randomly sampled hyperparameter configurations are evaluated for every target and feature-mode combination.",
+  "search_space": {
+    "n_estimators": [
+      200,
+      400,
+      600
+    ],
+    "max_depth": [
+      null,
+      10,
+      20,
+      30
+    ],
+    "min_samples_split": [
+      2,
+      5,
+      10
+    ],
+    "min_samples_leaf": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "max_features": [
+      0.1,
+      0.3,
+      0.5,
+      0.8,
+      1.0
+    ],
+    "max_samples": [
+      0.7,
+      0.85,
+      null
+    ],
+    "feature_mode": [
+      "none",
+      "nonlinear",
+      "all"
+    ],
+    "target_transform": [
+      "log",
+      "identity"
+    ],
+    "criterion": "squared_error",
+    "bootstrap": true,
+    "scoring": "neg_mean_absolute_error"
+  },
+  "n_iter": 20,
+  "tuning": {
+    "method": "RandomizedSearchCV",
+    "cv": "KFold(n_splits=5, shuffle=True, random_state=123) over development rows",
+    "seed_cv": 123,
+    "seed_search": 42,
+    "seed_estimator": 42,
+    "n_iter_per_combination": 20,
+    "n_configurations": 120
+  },
+  "best_params": {
+    "n_estimators": 600,
+    "min_samples_split": 5,
+    "min_samples_leaf": 2,
+    "max_samples": 0.85,
+    "max_features": 0.1,
+    "max_depth": 20,
+    "feature_mode": "all",
+    "target_transform": "identity"
+  },
+  "tuned_comparison": [
+    {
+      "target_transform": "log",
+      "feature_mode": "none",
+      "n_estimators": 600,
+      "min_samples_split": 5,
+      "min_samples_leaf": 2,
+      "max_samples": 0.85,
+      "max_features": 0.3,
+      "max_depth": 20,
+      "cv_mae": 15687.585408063585,
+      "cv_mae_std": 1617.423137615474
+    },
+    {
+      "target_transform": "log",
+      "feature_mode": "nonlinear",
+      "n_estimators": 600,
+      "min_samples_split": 5,
+      "min_samples_leaf": 2,
+      "max_samples": 0.85,
+      "max_features": 0.3,
+      "max_depth": 20,
+      "cv_mae": 15711.832402909786,
+      "cv_mae_std": 1563.0027640243607
+    },
+    {
+      "target_transform": "log",
+      "feature_mode": "all",
+      "n_estimators": 600,
+      "min_samples_split": 5,
+      "min_samples_leaf": 2,
+      "max_samples": 0.85,
+      "max_features": 0.3,
+      "max_depth": 20,
+      "cv_mae": 15367.493067966008,
+      "cv_mae_std": 1453.8943601866672
+    },
+    {
+      "target_transform": "identity",
+      "feature_mode": "none",
+      "n_estimators": 600,
+      "min_samples_split": 5,
+      "min_samples_leaf": 2,
+      "max_samples": 0.85,
+      "max_features": 0.3,
+      "max_depth": 20,
+      "cv_mae": 15650.556016130964,
+      "cv_mae_std": 1670.7510767579258
+    },
+    {
+      "target_transform": "identity",
+      "feature_mode": "nonlinear",
+      "n_estimators": 600,
+      "min_samples_split": 5,
+      "min_samples_leaf": 2,
+      "max_samples": 0.85,
+      "max_features": 0.1,
+      "max_depth": 20,
+      "cv_mae": 15605.764887629624,
+      "cv_mae_std": 1704.5036432300083
+    },
+    {
+      "target_transform": "identity",
+      "feature_mode": "all",
+      "n_estimators": 600,
+      "min_samples_split": 5,
+      "min_samples_leaf": 2,
+      "max_samples": 0.85,
+      "max_features": 0.1,
+      "max_depth": 20,
+      "cv_mae": 15324.926367974858,
+      "cv_mae_std": 1618.766427885955
+    }
+  ],
+  "cv_mae": {
+    "mean": 15324.926367974858,
+    "std": 1618.766427885955
+  },
+  "cv_table": {
+    "mae": {
+      "per_fold": [
+        13663.996079921199,
+        15368.46609291028,
+        16743.329435543037,
+        13737.800925031113,
+        17111.039306468658
+      ],
+      "mean": 15324.926367974858,
+      "std": 1618.766427885955
+    },
+    "rmse": {
+      "per_fold": [
+        22352.47317538982,
+        24326.025599870976,
+        34321.714274382415,
+        19380.05432436851,
+        31132.613170990135
+      ],
+      "mean": 26302.576109000373,
+      "std": 6226.299219754112
+    },
+    "r2": {
+      "per_fold": [
+        0.9155511791984414,
+        0.8894304155262142,
+        0.8068792340262538,
+        0.923310651334804,
+        0.8695817316172171
+      ],
+      "mean": 0.8809506423405861,
+      "std": 0.04658137966727205
+    },
+    "mape": {
+      "per_fold": [
+        8.839002503031452,
+        9.528030593759295,
+        10.161239028077928,
+        8.769068745442773,
+        11.006076814715799
+      ],
+      "mean": 9.66068353700545,
+      "std": 0.9418561903004099
+    }
+  },
+  "feature_ablation": {
+    "estimator_params": {
+      "n_estimators": 600,
+      "min_samples_split": 5,
+      "min_samples_leaf": 2,
+      "max_samples": 0.85,
+      "max_features": 0.1,
+      "max_depth": 20
+    },
+    "target_transform": "identity",
+    "results": {
+      "none": {
+        "mae": {
+          "per_fold": [
+            14388.689159179015,
+            16426.670493801867,
+            18137.738135436433,
+            14118.762529121343,
+            17151.562604479626
+          ],
+          "mean": 16044.684584403658,
+          "std": 1746.6726915184186
+        },
+        "rmse": {
+          "per_fold": [
+            24004.97084488533,
+            25698.223292287857,
+            34716.20418610788,
+            20558.19979794956,
+            31944.503007775103
+          ],
+          "mean": 27384.42022580115,
+          "std": 5818.303759805058
+        },
+        "r2": {
+          "per_fold": [
+            0.9026031770385167,
+            0.8766044337138231,
+            0.802414304356731,
+            0.9137030922467623,
+            0.8626908274019562
+          ],
+          "mean": 0.8716031669515578,
+          "std": 0.043660466980707795
+        },
+        "mape": {
+          "per_fold": [
+            9.39718895067844,
+            10.158766276416348,
+            10.816168006788113,
+            8.991745899582337,
+            11.268669272358508
+          ],
+          "mean": 10.12650768116475,
+          "std": 0.9487880682327111
+        }
+      },
+      "nonlinear": {
+        "mae": {
+          "per_fold": [
+            13934.121510570718,
+            15830.404782256557,
+            17259.627867257117,
+            13767.426231388255,
+            17237.244046675467
+          ],
+          "mean": 15605.764887629624,
+          "std": 1704.5036432300083
+        },
+        "rmse": {
+          "per_fold": [
+            22870.003765543952,
+            24835.33947421832,
+            34506.83112969779,
+            19659.059745671526,
+            31422.668412211144
+          ],
+          "mean": 26658.780505468545,
+          "std": 6143.33752293994
+        },
+        "r2": {
+          "per_fold": [
+            0.911595393135021,
+            0.8847519568349487,
+            0.8047903920427774,
+            0.9210866365776879,
+            0.8671402583158889
+          ],
+          "mean": 0.8778729273812648,
+          "std": 0.04611994569060948
+        },
+        "mape": {
+          "per_fold": [
+            9.003930994097907,
+            9.739725162448977,
+            10.393639961707079,
+            8.737699537852713,
+            11.126158897619591
+          ],
+          "mean": 9.800230910745253,
+          "std": 0.9844981906218035
+        }
+      },
+      "all": {
+        "mae": {
+          "per_fold": [
+            13663.996079921199,
+            15368.46609291028,
+            16743.329435543037,
+            13737.800925031113,
+            17111.039306468658
+          ],
+          "mean": 15324.926367974858,
+          "std": 1618.766427885955
+        },
+        "rmse": {
+          "per_fold": [
+            22352.47317538982,
+            24326.025599870976,
+            34321.714274382415,
+            19380.05432436851,
+            31132.613170990135
+          ],
+          "mean": 26302.576109000373,
+          "std": 6226.299219754112
+        },
+        "r2": {
+          "per_fold": [
+            0.9155511791984414,
+            0.8894304155262142,
+            0.8068792340262538,
+            0.923310651334804,
+            0.8695817316172171
+          ],
+          "mean": 0.8809506423405861,
+          "std": 0.04658137966727205
+        },
+        "mape": {
+          "per_fold": [
+            8.839002503031452,
+            9.528030593759295,
+            10.161239028077928,
+            8.769068745442773,
+            11.006076814715799
+          ],
+          "mean": 9.66068353700545,
+          "std": 0.9418561903004099
+        }
+      }
+    }
+  },
+  "target_transform_ablation": {
+    "estimator_params": {
+      "n_estimators": 600,
+      "min_samples_split": 5,
+      "min_samples_leaf": 2,
+      "max_samples": 0.85,
+      "max_features": 0.1,
+      "max_depth": 20
+    },
+    "feature_mode": "all",
+    "log": {
+      "mae": {
+        "per_fold": [
+          14093.36341872112,
+          15488.409850605705,
+          16914.501401281985,
+          13443.502937216826,
+          17198.84683035125
+        ],
+        "mean": 15427.724887635379,
+        "std": 1663.4840907322596
+      },
+      "rmse": {
+        "per_fold": [
+          23615.799919858644,
+          24785.619322687748,
+          34134.788882038316,
+          19859.31245735269,
+          32466.70842938277
+        ],
+        "mean": 26972.445802264032,
+        "std": 6085.475080515055
+      },
+      "r2": {
+        "per_fold": [
+          0.9057355915842521,
+          0.8852129462503133,
+          0.8089770821522699,
+          0.9194707810729807,
+          0.8581648735397371
+        ],
+        "mean": 0.8755122549199106,
+        "std": 0.04378289154719287
+      },
+      "mape": {
+        "per_fold": [
+          8.57769105971291,
+          9.166269986882366,
+          9.848969168090132,
+          8.198380030058976,
+          10.458468650046935
+        ],
+        "mean": 9.249955778958263,
+        "std": 0.9197927919043417
+      }
+    },
+    "identity": {
+      "mae": {
+        "per_fold": [
+          13663.996079921199,
+          15368.46609291028,
+          16743.329435543037,
+          13737.800925031113,
+          17111.039306468658
+        ],
+        "mean": 15324.926367974858,
+        "std": 1618.766427885955
+      },
+      "rmse": {
+        "per_fold": [
+          22352.47317538982,
+          24326.025599870976,
+          34321.714274382415,
+          19380.05432436851,
+          31132.613170990135
+        ],
+        "mean": 26302.576109000373,
+        "std": 6226.299219754112
+      },
+      "r2": {
+        "per_fold": [
+          0.9155511791984414,
+          0.8894304155262142,
+          0.8068792340262538,
+          0.923310651334804,
+          0.8695817316172171
+        ],
+        "mean": 0.8809506423405861,
+        "std": 0.04658137966727205
+      },
+      "mape": {
+        "per_fold": [
+          8.839002503031452,
+          9.528030593759295,
+          10.161239028077928,
+          8.769068745442773,
+          11.006076814715799
+        ],
+        "mean": 9.66068353700545,
+        "std": 0.9418561903004099
+      }
+    }
+  },
+  "train_vs_cv_gap": {
+    "dev_train_mae_after_refit": 8398.314594081072,
+    "cv_mae_mean": 15324.926367974858
+  },
+  "feature_importance_type": "Mean decrease in impurity on the selected target scale",
+  "feature_importance_top20": [
+    {
+      "feature": "num__quality_x_living_area",
+      "importance": 0.11633366353850993
+    },
+    {
+      "feature": "num__overall_qual",
+      "importance": 0.07865201304872527
+    },
+    {
+      "feature": "num__quality_squared",
+      "importance": 0.07816789425783328
+    },
+    {
+      "feature": "num__total_finished_sf",
+      "importance": 0.0726755936048242
+    },
+    {
+      "feature": "num__garage_cars",
+      "importance": 0.05189171644708137
+    },
+    {
+      "feature": "num__gr_liv_area",
+      "importance": 0.04006668429134131
+    },
+    {
+      "feature": "num__log_living_area",
+      "importance": 0.038001730228359044
+    },
+    {
+      "feature": "num__year_built",
+      "importance": 0.03204525590257705
+    },
+    {
+      "feature": "num__total_bsmt_sf",
+      "importance": 0.03104713414831122
+    },
+    {
+      "feature": "num__garage_area",
+      "importance": 0.030025518699371995
+    },
+    {
+      "feature": "num__1st_flr_sf",
+      "importance": 0.027785222061785332
+    },
+    {
+      "feature": "cat__exter_qual_TA",
+      "importance": 0.0259641510971798
+    },
+    {
+      "feature": "num__age_at_sale",
+      "importance": 0.025792465444780924
+    },
+    {
+      "feature": "num__house_age_squared",
+      "importance": 0.02394739651811583
+    },
+    {
+      "feature": "num__total_bathrooms",
+      "importance": 0.020883306518601107
+    },
+    {
+      "feature": "cat__bsmt_qual_Ex",
+      "importance": 0.01935713779911745
+    },
+    {
+      "feature": "num__garage_yr_blt",
+      "importance": 0.01691318079695051
+    },
+    {
+      "feature": "num__garage_age_at_sale",
+      "importance": 0.016522761165352538
+    },
+    {
+      "feature": "num__bsmtfin_sf_1",
+      "importance": 0.01592412363394382
+    },
+    {
+      "feature": "cat__kitchen_qual_Ex",
+      "importance": 0.01368239110202703
+    }
+  ],
+  "forest_structure": {
+    "n_trees": 600,
+    "tree_depth": {
+      "min": 17,
+      "mean": 19.72833333333333,
+      "max": 20
+    },
+    "leaf_count": {
+      "min": 452,
+      "mean": 478.6716666666667,
+      "max": 502
+    }
+  },
+  "n_dev": 2344,
+  "n_test": 586,
+  "test_mae": 14993.227702308719,
+  "test_rmse": 26233.822331146075,
+  "test_r2": 0.9141616065120027,
+  "test_mape_pct": 8.287887641098433,
+  "test_rmsle": 0.11923593967599502,
+  "runtime_seconds": {
+    "search_by_combination": {
+      "log_none": 102.23243029997684,
+      "log_nonlinear": 99.24923690001015,
+      "log_all": 114.63218700001016,
+      "identity_none": 97.9352249999938,
+      "identity_nonlinear": 105.61474779999116,
+      "identity_all": 453.4461478999874
+    },
+    "randomized_search": 973.1099748999695,
+    "feature_ablation": 188.48352320000413,
+    "target_ablation": 48.29860730000655,
+    "final_fit": 1.2343974000250455,
+    "total": 1213.1765107000247
+  },
+  "library_versions": {
+    "python": "3.12.4",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.8.0"
+  },
+  "limitations": [
+    "Randomized search evaluates only a subset of the full hyperparameter space.",
+    "One-hot encoding increases the dimensionality of the predictor space.",
+    "One-hot encoding represents individual categories rather than native categorical subset splits.",
+    "A fixed max_features fraction can correspond to different numbers of encoded predictors across feature modes.",
+    "Impurity-based importance can favor continuous predictors and predictors with many split candidates.",
+    "Correlated predictors can distribute importance among multiple features.",
+    "Feature importance describes individual encoded columns and is not a measure of causal influence.",
+    "Logarithmic target transformation changes the squared-error split criterion and leaf predictions.",
+    "Selected CV performance can be optimistic due to model selection.",
+    "Controlled ablations are conditional on the selected configuration.",
+    "Random Forest predictions are constrained by the range of observed training targets and cannot naturally extrapolate beyond it.",
+    "Historical Ames transactions do not establish current Vietnamese property values."
+  ]
+}

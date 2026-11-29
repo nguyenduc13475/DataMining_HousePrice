@@ -1,0 +1,631 @@
+{
+  "model": "ElasticNet Regression (scikit-learn)",
+  "preprocessing": "Row-wise FeatureBuilder; numeric median imputation with missing indicators and StandardScaler; categorical Unknown fill and OneHotEncoder. Fitted independently within each CV fold.",
+  "feature_counts": {
+    "raw": 79,
+    "before_encoding": 85,
+    "after_encoding": 348
+  },
+  "selection_policy": "Select the combination of alpha, l1_ratio, feature mode and target transformation with the lowest mean development CV MAE in USD. Only strictly mixed ElasticNet configurations are considered.",
+  "search_space": {
+    "alpha_log": [
+      0.001,
+      0.0021544346900318843,
+      0.004641588833612777,
+      0.01,
+      0.021544346900318832,
+      0.046415888336127774,
+      0.1,
+      0.21544346900318823,
+      0.46415888336127775,
+      1.0
+    ],
+    "alpha_identity": [
+      1.0,
+      2.154434690031884,
+      4.641588833612778,
+      10.0,
+      21.544346900318832,
+      46.41588833612777,
+      100.0,
+      215.44346900318823,
+      464.15888336127773,
+      1000.0,
+      2154.4346900318824,
+      4641.588833612777,
+      10000.0,
+      21544.346900318822,
+      46415.888336127726,
+      100000.0
+    ],
+    "l1_ratio": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ],
+    "feature_mode": [
+      "none",
+      "nonlinear",
+      "all"
+    ],
+    "target_transform": [
+      "log",
+      "identity"
+    ],
+    "max_iter": 20000,
+    "tol": 0.0001,
+    "scoring": "neg_mean_absolute_error"
+  },
+  "tuning": {
+    "method": "GridSearchCV",
+    "cv": "KFold(n_splits=5, shuffle=True, random_state=123) over development rows",
+    "seed_cv": 123,
+    "n_configurations": 390
+  },
+  "best_params": {
+    "alpha": 0.001,
+    "l1_ratio": 0.1,
+    "feature_mode": "nonlinear",
+    "target_transform": "log",
+    "max_iter": 20000
+  },
+  "tuned_comparison": [
+    {
+      "alpha": 0.001,
+      "l1_ratio": 0.1,
+      "feature_mode": "none",
+      "target_transform": "log",
+      "cv_mae": 15551.967962912438,
+      "cv_mae_std": 4136.997803529314,
+      "alpha_at_search_boundary": true,
+      "l1_ratio_at_search_boundary": true
+    },
+    {
+      "alpha": 0.001,
+      "l1_ratio": 0.1,
+      "feature_mode": "nonlinear",
+      "target_transform": "log",
+      "cv_mae": 14770.210778558301,
+      "cv_mae_std": 2698.91989124292,
+      "alpha_at_search_boundary": true,
+      "l1_ratio_at_search_boundary": true
+    },
+    {
+      "alpha": 0.001,
+      "l1_ratio": 0.1,
+      "feature_mode": "all",
+      "target_transform": "log",
+      "cv_mae": 14776.727782028373,
+      "cv_mae_std": 2707.277376058036,
+      "alpha_at_search_boundary": true,
+      "l1_ratio_at_search_boundary": true
+    },
+    {
+      "alpha": 1.0,
+      "l1_ratio": 0.9,
+      "feature_mode": "none",
+      "target_transform": "identity",
+      "cv_mae": 16880.25670834793,
+      "cv_mae_std": 1423.0257667318097,
+      "alpha_at_search_boundary": true,
+      "l1_ratio_at_search_boundary": true
+    },
+    {
+      "alpha": 1.0,
+      "l1_ratio": 0.9,
+      "feature_mode": "nonlinear",
+      "target_transform": "identity",
+      "cv_mae": 16588.830321991594,
+      "cv_mae_std": 1359.9127510577223,
+      "alpha_at_search_boundary": true,
+      "l1_ratio_at_search_boundary": true
+    },
+    {
+      "alpha": 1.0,
+      "l1_ratio": 0.9,
+      "feature_mode": "all",
+      "target_transform": "identity",
+      "cv_mae": 16591.933101808052,
+      "cv_mae_std": 1367.1727773222567,
+      "alpha_at_search_boundary": true,
+      "l1_ratio_at_search_boundary": true
+    }
+  ],
+  "cv_mae": {
+    "mean": 14770.210778558301,
+    "std": 2698.91989124292
+  },
+  "cv_table": {
+    "mae": {
+      "per_fold": [
+        12892.293741788588,
+        13897.57523792819,
+        19508.534864623103,
+        13317.371756608025,
+        14235.278291843611
+      ],
+      "mean": 14770.210778558301,
+      "std": 2698.91989124292
+    },
+    "rmse": {
+      "per_fold": [
+        18529.918479807264,
+        21391.603996970647,
+        88226.75461997344,
+        19047.551076941534,
+        24503.889999255625
+      ],
+      "mean": 34339.943634589705,
+      "std": 30215.931287132476
+    },
+    "r2": {
+      "per_fold": [
+        0.9419650730194332,
+        0.9144972546920597,
+        -0.27612036860818767,
+        0.9259195924844912,
+        0.9192063279698639
+      ],
+      "mean": 0.685093575911532,
+      "std": 0.5374353942425029
+    },
+    "mape": {
+      "per_fold": [
+        8.121692195427691,
+        8.147970141735426,
+        11.555940567493845,
+        7.971644351333132,
+        8.650470593141621
+      ],
+      "mean": 8.889543569826342,
+      "std": 1.5123569928325475
+    }
+  },
+  "feature_ablation": {
+    "alpha": 0.001,
+    "l1_ratio": 0.1,
+    "target_transform": "log",
+    "results": {
+      "none": {
+        "mae": {
+          "per_fold": [
+            12717.800848300598,
+            14758.689307246103,
+            22838.94493939498,
+            13698.843569558549,
+            13745.561150061958
+          ],
+          "mean": 15551.967962912438,
+          "std": 4136.997803529314
+        },
+        "rmse": {
+          "per_fold": [
+            18990.44960835357,
+            21586.14379881556,
+            140548.4322591185,
+            19855.347468273107,
+            20235.86822730787
+          ],
+          "mean": 44243.24827237372,
+          "std": 53844.36063431088
+        },
+        "r2": {
+          "per_fold": [
+            0.9390444970605523,
+            0.9129350228670762,
+            -2.238493603215907,
+            0.9195029338073543,
+            0.9449000805443117
+          ],
+          "mean": 0.2955777862126775,
+          "std": 1.4166509100742313
+        },
+        "mape": {
+          "per_fold": [
+            8.0904338403357,
+            8.896989825038304,
+            13.552274579621542,
+            8.32872032105325,
+            8.82997566055216
+          ],
+          "mean": 9.539678845320191,
+          "std": 2.2685008235705713
+        }
+      },
+      "nonlinear": {
+        "mae": {
+          "per_fold": [
+            12892.293741788588,
+            13897.57523792819,
+            19508.534864623103,
+            13317.371756608025,
+            14235.278291843611
+          ],
+          "mean": 14770.210778558301,
+          "std": 2698.91989124292
+        },
+        "rmse": {
+          "per_fold": [
+            18529.918479807264,
+            21391.603996970647,
+            88226.75461997344,
+            19047.551076941534,
+            24503.889999255625
+          ],
+          "mean": 34339.943634589705,
+          "std": 30215.931287132476
+        },
+        "r2": {
+          "per_fold": [
+            0.9419650730194332,
+            0.9144972546920597,
+            -0.27612036860818767,
+            0.9259195924844912,
+            0.9192063279698639
+          ],
+          "mean": 0.685093575911532,
+          "std": 0.5374353942425029
+        },
+        "mape": {
+          "per_fold": [
+            8.121692195427691,
+            8.147970141735426,
+            11.555940567493845,
+            7.971644351333132,
+            8.650470593141621
+          ],
+          "mean": 8.889543569826342,
+          "std": 1.5123569928325475
+        }
+      },
+      "all": {
+        "mae": {
+          "per_fold": [
+            12897.0885418125,
+            13914.756168871101,
+            19530.732649326816,
+            13314.494967000172,
+            14226.566583131265
+          ],
+          "mean": 14776.727782028373,
+          "std": 2707.277376058036
+        },
+        "rmse": {
+          "per_fold": [
+            18530.07419505617,
+            21399.003055491616,
+            88685.55755468972,
+            19046.76558292274,
+            24473.382123995187
+          ],
+          "mean": 34426.95650243109,
+          "std": 30422.270386535485
+        },
+        "r2": {
+          "per_fold": [
+            0.9419640976280864,
+            0.9144380960401899,
+            -0.28942721911868197,
+            0.925925702300598,
+            0.9194073824862286
+          ],
+          "mean": 0.6824616118672842,
+          "std": 0.5434014608614085
+        },
+        "mape": {
+          "per_fold": [
+            8.125023176581394,
+            8.15947059181666,
+            11.570698122952336,
+            7.971613764338819,
+            8.649183353958149
+          ],
+          "mean": 8.895197801929474,
+          "std": 1.5170939351377333
+        }
+      }
+    }
+  },
+  "target_transform_ablation": {
+    "feature_mode": "nonlinear",
+    "comparison_type": "Target-specific regularization tuning with fixed feature mode.",
+    "log": {
+      "alpha": 0.001,
+      "l1_ratio": 0.1,
+      "cv_table": {
+        "mae": {
+          "per_fold": [
+            12892.293741788588,
+            13897.57523792819,
+            19508.534864623103,
+            13317.371756608025,
+            14235.278291843611
+          ],
+          "mean": 14770.210778558301,
+          "std": 2698.91989124292
+        },
+        "rmse": {
+          "per_fold": [
+            18529.918479807264,
+            21391.603996970647,
+            88226.75461997344,
+            19047.551076941534,
+            24503.889999255625
+          ],
+          "mean": 34339.943634589705,
+          "std": 30215.931287132476
+        },
+        "r2": {
+          "per_fold": [
+            0.9419650730194332,
+            0.9144972546920597,
+            -0.27612036860818767,
+            0.9259195924844912,
+            0.9192063279698639
+          ],
+          "mean": 0.685093575911532,
+          "std": 0.5374353942425029
+        },
+        "mape": {
+          "per_fold": [
+            8.121692195427691,
+            8.147970141735426,
+            11.555940567493845,
+            7.971644351333132,
+            8.650470593141621
+          ],
+          "mean": 8.889543569826342,
+          "std": 1.5123569928325475
+        }
+      }
+    },
+    "identity": {
+      "alpha": 1.0,
+      "l1_ratio": 0.9,
+      "cv_table": {
+        "mae": {
+          "per_fold": [
+            15550.587482900111,
+            16576.43670478286,
+            18240.00192473276,
+            14982.297064744509,
+            17594.82843279773
+          ],
+          "mean": 16588.830321991594,
+          "std": 1359.9127510577223
+        },
+        "rmse": {
+          "per_fold": [
+            24175.761251516287,
+            24979.185171428762,
+            49313.891446827445,
+            21542.2613986396,
+            29657.028221595912
+          ],
+          "mean": 29933.625498001602,
+          "std": 11222.58532356872
+        },
+        "r2": {
+          "per_fold": [
+            0.9012123302494802,
+            0.8834130627447756,
+            0.6013152885225808,
+            0.9052437965146181,
+            0.881651559496618
+          ],
+          "mean": 0.8345672075056145,
+          "std": 0.13081099352235084
+        },
+        "mape": {
+          "per_fold": [
+            10.04341357196862,
+            9.747636027366067,
+            10.947657802672992,
+            9.208805371367886,
+            10.6231499776511
+          ],
+          "mean": 10.114132550205332,
+          "std": 0.6915202932348895
+        }
+      }
+    }
+  },
+  "train_vs_cv_gap": {
+    "dev_train_mae_after_refit": 12383.277766156805,
+    "cv_mae_mean": 14770.210778558301
+  },
+  "coefficient_target_scale": "natural_log_usd",
+  "intercept": 11.683888297504545,
+  "coefficients": {
+    "nonzero": 236,
+    "zero": 112,
+    "total": 348,
+    "sparsity": 0.3218390804597701,
+    "top15_by_abs": [
+      {
+        "feature": "cat__roof_matl_ClyTile",
+        "coefficient": -0.29305110787870675
+      },
+      {
+        "feature": "cat__functional_Sal",
+        "coefficient": -0.1991531335491097
+      },
+      {
+        "feature": "cat__neighborhood_GrnHill",
+        "coefficient": 0.15837303015036264
+      },
+      {
+        "feature": "cat__misc_feature_Elev",
+        "coefficient": -0.15620337477115245
+      },
+      {
+        "feature": "num__log_living_area",
+        "coefficient": 0.15595947194533447
+      },
+      {
+        "feature": "cat__ms_zoning_A (agr)",
+        "coefficient": -0.14885772691732185
+      },
+      {
+        "feature": "cat__misc_feature_Gar2",
+        "coefficient": 0.13659798064347872
+      },
+      {
+        "feature": "cat__heating_qc_Po",
+        "coefficient": -0.12822060441019692
+      },
+      {
+        "feature": "cat__ms_zoning_C (all)",
+        "coefficient": -0.11955579083625952
+      },
+      {
+        "feature": "cat__neighborhood_NoRidge",
+        "coefficient": 0.0943869743861927
+      },
+      {
+        "feature": "cat__exter_cond_Po",
+        "coefficient": -0.09304220295144817
+      },
+      {
+        "feature": "cat__sale_condition_Abnorml",
+        "coefficient": -0.09195812840251676
+      },
+      {
+        "feature": "cat__exterior_1st_BrkFace",
+        "coefficient": 0.09163570528934617
+      },
+      {
+        "feature": "cat__neighborhood_StoneBr",
+        "coefficient": 0.0896446001941347
+      },
+      {
+        "feature": "cat__functional_Typ",
+        "coefficient": 0.08440782639581394
+      }
+    ]
+  },
+  "top_coefficients_by_absolute_value": [
+    {
+      "feature": "cat__roof_matl_ClyTile",
+      "coefficient": -0.29305110787870675
+    },
+    {
+      "feature": "cat__functional_Sal",
+      "coefficient": -0.1991531335491097
+    },
+    {
+      "feature": "cat__neighborhood_GrnHill",
+      "coefficient": 0.15837303015036264
+    },
+    {
+      "feature": "cat__misc_feature_Elev",
+      "coefficient": -0.15620337477115245
+    },
+    {
+      "feature": "num__log_living_area",
+      "coefficient": 0.15595947194533447
+    },
+    {
+      "feature": "cat__ms_zoning_A (agr)",
+      "coefficient": -0.14885772691732185
+    },
+    {
+      "feature": "cat__misc_feature_Gar2",
+      "coefficient": 0.13659798064347872
+    },
+    {
+      "feature": "cat__heating_qc_Po",
+      "coefficient": -0.12822060441019692
+    },
+    {
+      "feature": "cat__ms_zoning_C (all)",
+      "coefficient": -0.11955579083625952
+    },
+    {
+      "feature": "cat__neighborhood_NoRidge",
+      "coefficient": 0.0943869743861927
+    },
+    {
+      "feature": "cat__exter_cond_Po",
+      "coefficient": -0.09304220295144817
+    },
+    {
+      "feature": "cat__sale_condition_Abnorml",
+      "coefficient": -0.09195812840251676
+    },
+    {
+      "feature": "cat__exterior_1st_BrkFace",
+      "coefficient": 0.09163570528934617
+    },
+    {
+      "feature": "cat__neighborhood_StoneBr",
+      "coefficient": 0.0896446001941347
+    },
+    {
+      "feature": "cat__functional_Typ",
+      "coefficient": 0.08440782639581394
+    },
+    {
+      "feature": "cat__pool_qc_Gd",
+      "coefficient": -0.08430207278223259
+    },
+    {
+      "feature": "num__overall_qual",
+      "coefficient": 0.07847785377448184
+    },
+    {
+      "feature": "cat__exterior_1st_AsbShng",
+      "coefficient": -0.07839633961682728
+    },
+    {
+      "feature": "cat__pool_qc_Ex",
+      "coefficient": 0.07617650612313416
+    },
+    {
+      "feature": "cat__heating_GasW",
+      "coefficient": 0.07556992015428174
+    }
+  ],
+  "convergence": {
+    "max_iter": 20000,
+    "tol": 0.0001,
+    "n_iter_final_fit": 758,
+    "dual_gap_final_fit": 1.1834980367524273e-05,
+    "reached_max_iter": false
+  },
+  "n_dev": 2344,
+  "n_test": 586,
+  "test_mae": 14682.073385978149,
+  "test_rmse": 27198.977515788,
+  "test_r2": 0.9077293476410085,
+  "test_mape_pct": 7.446799361794085,
+  "test_rmsle": 0.10742253330258175,
+  "runtime_seconds": {
+    "log_grid": 50.638889499998186,
+    "identity_grid": 34.69229400000768,
+    "feature_ablation": 14.715699699998368,
+    "target_ablation": 0.8873492999991868,
+    "final_fit": 1.3747070000099484,
+    "total": 102.64275420000195
+  },
+  "library_versions": {
+    "python": "3.12.4",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.8.0"
+  },
+  "limitations": [
+    "Linear additive predictor in the transformed feature space.",
+    "Nonlinear relationships depend on explicit feature engineering and the selected target transformation.",
+    "Correlated predictors can make individual coefficient interpretation and feature selection unstable.",
+    "Exact zero coefficients describe sparsity in the encoded feature space, not necessarily removal of entire raw variables.",
+    "Numeric and one-hot coefficients have different scaling conventions and should not be treated as directly comparable measures of causal importance.",
+    "Selected CV performance can be optimistic due to model selection.",
+    "Controlled feature ablations are conditional on the selected configuration.",
+    "Target transformation comparison includes target-specific regularization tuning and does not isolate transformation alone.",
+    "Convergence diagnostics describe the final fit only.",
+    "Historical Ames transactions do not establish current Vietnamese property values."
+  ]
+}

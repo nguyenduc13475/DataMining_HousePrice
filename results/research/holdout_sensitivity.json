@@ -1,0 +1,144 @@
+{
+  "note": "Post-selection descriptive analysis only. No holdout-based hyperparameter or model selection.",
+  "reference_model": "lightgbm",
+  "reference_selection": "Minimum mean development CV MAE.",
+  "n_holdout": 586,
+  "area_rule_sqft": 4000,
+  "n_excluded": 1,
+  "n_retained": 585,
+  "full_holdout": {
+    "ridge": {
+      "mae": 13899.646702244321,
+      "rmse": 30804.833457214223,
+      "r2": 0.8816423958416841,
+      "mape_pct": 7.650527768412703,
+      "rmsle": 0.12708320208786897
+    },
+    "elasticnet": {
+      "mae": 14682.073385978149,
+      "rmse": 27198.977515788,
+      "r2": 0.9077293476410085,
+      "mape_pct": 7.446799361794085,
+      "rmsle": 0.10742253330258175
+    },
+    "random_forest": {
+      "mae": 14993.227702308723,
+      "rmse": 26233.822331146075,
+      "r2": 0.9141616065120027,
+      "mape_pct": 8.287887641098433,
+      "rmsle": 0.11923593967599502
+    },
+    "lightgbm": {
+      "mae": 13354.732402971662,
+      "rmse": 21295.82498997939,
+      "r2": 0.9434350544690185,
+      "mape_pct": 6.985587669852772,
+      "rmsle": 0.09669147306264585
+    },
+    "median_baseline": {
+      "mae": 63838.10068259386,
+      "rmse": 94322.62486574918,
+      "r2": -0.10966066411249265,
+      "mape_pct": 32.98465779392299,
+      "rmsle": 0.43658581035595806
+    }
+  },
+  "holdout_without_atypical": {
+    "ridge": {
+      "mae": 12943.721353210458,
+      "rmse": 19725.275905189716,
+      "r2": 0.9515532015134666,
+      "mape_pct": 7.133329312809808,
+      "rmsle": 0.11301352337028679
+    },
+    "elasticnet": {
+      "mae": 14120.892278250327,
+      "rmse": 23237.280393083423,
+      "r2": 0.9327659138082864,
+      "mape_pct": 7.14219271193383,
+      "rmsle": 0.09836805448187029
+    },
+    "random_forest": {
+      "mae": 14575.758948370209,
+      "rmse": 23969.4242125895,
+      "r2": 0.9284624416796389,
+      "mape_pct": 8.062218324660735,
+      "rmsle": 0.11369943463235851
+    },
+    "lightgbm": {
+      "mae": 13209.83985191501,
+      "rmse": 20924.414473499462,
+      "r2": 0.9454838048269223,
+      "mape_pct": 6.906746082999611,
+      "rmsle": 0.09515802386086586
+    },
+    "median_baseline": {
+      "mae": 63904.91794871795,
+      "rmse": 94397.66193483875,
+      "r2": -0.1095359672846874,
+      "mape_pct": 33.018141855567194,
+      "rmsle": 0.4369183356788931
+    }
+  },
+  "paired_bootstrap": {
+    "n_boot": 5000,
+    "seed": 0,
+    "comparisons": {
+      "ridge": {
+        "mae_difference_candidate_minus_reference": 544.91429927266,
+        "bootstrap_ci": [
+          -1016.4448183686787,
+          2645.315223585041
+        ],
+        "confidence_level": 0.95,
+        "share_rows_candidate_better": 0.5068259385665529,
+        "share_rows_reference_better": 0.4931740614334471
+      },
+      "elasticnet": {
+        "mae_difference_candidate_minus_reference": 1327.3409830064857,
+        "bootstrap_ci": [
+          210.43732743154547,
+          2642.4813116623254
+        ],
+        "confidence_level": 0.95,
+        "share_rows_candidate_better": 0.4880546075085324,
+        "share_rows_reference_better": 0.5119453924914675
+      },
+      "random_forest": {
+        "mae_difference_candidate_minus_reference": 1638.4952993370584,
+        "bootstrap_ci": [
+          674.3380567095853,
+          2677.4521286458603
+        ],
+        "confidence_level": 0.95,
+        "share_rows_candidate_better": 0.44368600682593856,
+        "share_rows_reference_better": 0.5563139931740614
+      },
+      "median_baseline": {
+        "mae_difference_candidate_minus_reference": 50483.36827962219,
+        "bootstrap_ci": [
+          45620.09339860614,
+          55518.43806109155
+        ],
+        "confidence_level": 0.95,
+        "share_rows_candidate_better": 0.1075085324232082,
+        "share_rows_reference_better": 0.8924914675767918
+      }
+    }
+  },
+  "atypical_rows": [
+    {
+      "raw_row_id": 2181,
+      "gr_liv_area": 4676.0,
+      "sale_price": 184750.0,
+      "sale_condition": "Partial",
+      "predictions": {
+        "ridge": 757865.9758870555,
+        "elasticnet": 527723.0214067544,
+        "random_forest": 443962.4487563363,
+        "lightgbm": 282866.87477111316,
+        "median_baseline": 160000.0
+      }
+    }
+  ]
+}

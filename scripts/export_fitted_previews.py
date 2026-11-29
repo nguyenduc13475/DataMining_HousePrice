@@ -1,51 +1,239 @@
-"""Export fully transformed numeric matrices for inspection/one-shot refit ONLY.
+"""Export full-development fitted preprocessing previews.
 
-CRITICAL: These full-dev fitted CSVs CANNOT serve as CV input because they
-would leak each validation fold's feature distributions into preprocessing.
-Use src.preprocessing factories inside CV to get unbiased estimates.
+These outputs are for inspection only, not cross-validation.
 """
-import json,sys
+
+import json
+import sys
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-import numpy as np,pandas as pd
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
 from src.data import read_dataset
+from src.preprocessing import (
+    make_lightgbm_preprocessor,
+    make_linear_preprocessor,
+    make_tree_preprocessor,
+)
 from src.protocol import holdout_indices
-from src.preprocessing import make_linear_preprocessor,make_tree_preprocessor,make_lightgbm_preprocessor
+from src.training.common import FEATURE_MODES
+
+OUT = ROOT / "data" / "fitted_previews"
+
+
+def export_matrix(name, mode, factory, train, test):
+    processor = factory(mode=mode)
+
+    train_matrix = np.asarray(
+        processor.fit_transform(train),
+        dtype=float,
+    )
+
+    test_matrix = np.asarray(
+        processor.transform(test),
+        dtype=float,
+    )
+
+    names = processor.named_steps["pre"].get_feature_names_out().tolist()
+
+    column_names = [f"feature_{i:03d}" for i in range(len(names))]
+
+    train_frame = pd.DataFrame(
+        train_matrix,
+        columns=column_names,
+    )
+
+    test_frame = pd.DataFrame(
+        test_matrix,
+        columns=column_names,
+    )
+
+    mapping = pd.DataFrame(
+        {
+            "column": column_names,
+            "transformer_feature": names,
+        }
+    )
+
+    prefixes = [f"{name}_{mode}"]
+
+    if mode == "all":
+        prefixes.append(name)
+
+    for prefix in prefixes:
+        train_frame.to_csv(
+            OUT / f"{prefix}_train_numeric.csv",
+            index=False,
+        )
+
+        test_frame.to_csv(
+            OUT / f"{prefix}_test_numeric.csv",
+            index=False,
+        )
+
+        mapping.to_csv(
+            OUT / f"{prefix}_columns.csv",
+            index=False,
+        )
+
+    print(
+        f"{name}/{mode}: train={train_matrix.shape}, test={test_matrix.shape}",
+        flush=True,
+    )
+
+    return {
+        "train_rows": train_matrix.shape[0],
+        "test_rows": test_matrix.shape[0],
+        "output_features": train_matrix.shape[1],
+    }
+
+
+def export_lightgbm(mode, train, test):
+    processor = make_lightgbm_preprocessor(
+        mode=mode,
+    )
+
+    train_frame = processor.fit_transform(train)
+    test_frame = processor.transform(test)
+
+    categorical_columns = [
+        c
+        for c in train_frame.columns
+        if isinstance(
+            train_frame[c].dtype,
+            pd.CategoricalDtype,
+        )
+    ]
+
+    category_levels = {
+        c: train_frame[c].cat.categories.tolist() for c in categorical_columns
+    }
+
+    def numeric_view(frame):
+        frame = frame.copy()
+
+        for c in categorical_columns:
+            frame[c] = frame[c].cat.codes.astype("int32")
+
+        return frame
+
+    train_numeric = numeric_view(train_frame)
+    test_numeric = numeric_view(test_frame)
+
+    prefixes = [f"lightgbm_{mode}"]
+
+    if mode == "all":
+        prefixes.append("lightgbm")
+
+    for prefix in prefixes:
+        train_numeric.to_csv(
+            OUT / f"{prefix}_train_numeric_view.csv",
+            index=False,
+        )
+
+        test_numeric.to_csv(
+            OUT / f"{prefix}_test_numeric_view.csv",
+            index=False,
+        )
+
+        (OUT / f"{prefix}_category_levels.json").write_text(
+            json.dumps(
+                category_levels,
+                indent=2,
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+
+    print(
+        f"lightgbm/{mode}: train={train_frame.shape}, test={test_frame.shape}",
+        flush=True,
+    )
+
+    return {
+        "train_rows": train_frame.shape[0],
+        "test_rows": test_frame.shape[0],
+        "output_features": train_frame.shape[1],
+        "categorical_features": len(categorical_columns),
+    }
+
 
 def main():
-    X,y=read_dataset();it,iv=holdout_indices(len(X));train=X.iloc[it];test=X.iloc[iv]
-    out=ROOT/'data'/'fitted_previews';out.mkdir(parents=True,exist_ok=True)
-    for name,factory in [('linear',make_linear_preprocessor),('tree',make_tree_preprocessor)]:
-        processor=factory(); processor.fit(train)
-        a=np.asarray(processor.transform(train));b=np.asarray(processor.transform(test))
-        assert a.shape[1]==b.shape[1] and np.isfinite(a).all() and np.isfinite(b).all(),name
-        colnames=[f'feature_{i:03d}' for i in range(a.shape[1])]
-        pd.DataFrame(a,columns=colnames).to_csv(out/f'{name}_train_numeric.csv',index=False)
-        pd.DataFrame(b,columns=colnames).to_csv(out/f'{name}_test_numeric.csv',index=False)
-        names=processor.named_steps['pre'].get_feature_names_out().tolist()
-        pd.DataFrame({'column':colnames,'transformer_feature':names}).to_csv(out/f'{name}_columns.csv',index=False)
-        print(name,a.shape,b.shape)
-    # LightGBM native categorical has pandas categorical dtype, not a numeric matrix.
-    # Export a diagnostic numeric view with -1 for unknown category only. Missing
-    # numeric values remain NaN intentionally (native LightGBM manages NaNs).
-    processor=make_lightgbm_preprocessor();processor.fit(train)
-    train_frame=processor.transform(train);test_frame=processor.transform(test)
-    categorical=[c for c in train_frame if isinstance(train_frame[c].dtype,pd.CategoricalDtype)]
-    numeric_codes=[]
-    for frame in (train_frame,test_frame):
-        t=frame.copy()
-        for c in categorical:t[c]=t[c].cat.codes.astype('int32')
-        numeric_codes.append(t)
-    numeric_codes[0].to_csv(out/'lightgbm_train_numeric_view.csv',index=False)
-    numeric_codes[1].to_csv(out/'lightgbm_test_numeric_view.csv',index=False)
-    (out/'lightgbm_category_levels.json').write_text(json.dumps({c:list(train_frame[c].cat.categories) for c in categorical},indent=2,ensure_ascii=False),encoding='utf8')
-    (out/'README.md').write_text(
-        'CAUTION: These files are fitted using the full 2344-row development split. '
-        'For cross-validation, do NOT train on these CSVs: fit the preprocessing '
-        'factory separately within each training fold. The LightGBM numeric view '
-        'is diagnostic only and uses category codes (-1 unseen); use a fitted '
-        'make_lightgbm_preprocessor() to preserve native pandas categories. '
-        'For the final model after selection, fitting on all development data is allowed.\n',
-        encoding='utf8')
-    print('WARNING: Previews are NOT valid inputs to CV; see README in fitted_previews/')
-if __name__=='__main__':main()
+    X, y = read_dataset()
+
+    dev_idx, test_idx = holdout_indices(len(y))
+
+    train = X.iloc[dev_idx]
+    test = X.iloc[test_idx]
+
+    OUT.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    manifest = {
+        "linear": {},
+        "tree": {},
+        "lightgbm": {},
+    }
+
+    for mode in FEATURE_MODES:
+        manifest["linear"][mode] = export_matrix(
+            "linear",
+            mode,
+            make_linear_preprocessor,
+            train,
+            test,
+        )
+
+        manifest["tree"][mode] = export_matrix(
+            "tree",
+            mode,
+            make_tree_preprocessor,
+            train,
+            test,
+        )
+
+        manifest["lightgbm"][mode] = export_lightgbm(
+            mode,
+            train,
+            test,
+        )
+
+    manifest["default_preview_mode"] = "all"
+
+    manifest["usage_policy"] = (
+        "Diagnostic previews fitted on the complete development set. "
+        "Do not use these matrices as inputs to cross-validation. "
+        "Each CV training fold must fit its own preprocessing."
+    )
+
+    manifest["lightgbm_numeric_view"] = (
+        "Category codes are diagnostic only. "
+        "Code -1 represents missing or unseen categories. "
+        "Use the original pandas categorical representation "
+        "for native LightGBM training."
+    )
+
+    (OUT / "manifest.json").write_text(
+        json.dumps(
+            manifest,
+            indent=2,
+            ensure_ascii=False,
+            allow_nan=False,
+        ),
+        encoding="utf-8",
+    )
+
+    print(
+        "Fitted preprocessing previews exported.",
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    main()

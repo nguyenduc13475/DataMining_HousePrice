@@ -1,66 +1,114 @@
-"""Rebuild CV-selected pipelines and validate full-schema inference inputs."""
+"""Rebuild CV-selected models and prepare full-schema inference inputs."""
+
 import numpy as np
 import pandas as pd
-from sklearn.compose import TransformedTargetRegressor
-from sklearn.pipeline import Pipeline
+
 from src.data import canonical
+from src.training.common import FEATURE_MODES
+
 
 def make_frozen_model(name: str, payload: dict):
-    """Rebuild the selected pipeline with the hyperparameters already chosen by CV."""
-    from sklearn.ensemble import RandomForestRegressor
-    from sklearn.linear_model import ElasticNet, Ridge
-
-    from src.preprocessing import (
-        make_lightgbm_preprocessor,
-        make_linear_preprocessor,
-        make_tree_preprocessor,
-    )
+    """Rebuild an unfitted model using its CV-selected configuration."""
 
     params = payload["best_params"].copy()
-    target_transform = params.pop("target_transform", "identity")
-    if name == "Ridge":
-        estimator = Ridge(alpha=float(params["alpha"]))
-        preprocessor = make_linear_preprocessor()
-    elif name == "Random Forest":
-        estimator = RandomForestRegressor(**params, random_state=42, n_jobs=1)
-        preprocessor = make_tree_preprocessor()
-    elif name == "ElasticNet":
-        estimator = ElasticNet(**params, random_state=42)
-        preprocessor = make_linear_preprocessor()
-    elif name == "LightGBM":
-        from lightgbm import LGBMRegressor
 
-        estimator = LGBMRegressor(**params, random_state=42, verbosity=-1, n_jobs=-1)
-        preprocessor = make_lightgbm_preprocessor()
+    target_transform = params.pop("target_transform")
+    feature_mode = params.pop("feature_mode")
+
+    if target_transform not in ("log", "identity"):
+        raise ValueError(f"Unsupported target transformation: {target_transform}")
+
+    if feature_mode not in FEATURE_MODES:
+        raise ValueError(f"Unsupported feature mode: {feature_mode}")
+
+    use_log = target_transform == "log"
+
+    name = name.lower().replace("_", "").replace("-", "").replace(" ", "")
+
+    if name == "ridge":
+        from src.training.train_ridge import make_model
+
+    elif name == "elasticnet":
+        from src.training.train_elasticnet import make_model
+
+    elif name in ("rf", "randomforest"):
+        from src.training.train_random_forest import make_model
+
+    elif name in ("lightgbm", "lgbm"):
+        from src.training.train_lightgbm import make_model
+
     else:
         raise ValueError(f"Unknown model: {name}")
 
-    pipeline = Pipeline([("preprocess", preprocessor), ("estimator", estimator)])
-    if target_transform == "log1p":
-        return TransformedTargetRegressor(
-            regressor=pipeline, func=np.log1p, inverse_func=np.expm1, check_inverse=False
-        )
-    return TransformedTargetRegressor(regressor=pipeline, check_inverse=False)
+    return make_model(
+        log=use_log,
+        mode=feature_mode,
+        **params,
+    )
 
 
-def prepare_input(frame, reference):
-    """Require every raw predictor; ignore identifiers, never accept target as input."""
+def prepare_input(frame: pd.DataFrame, reference: pd.DataFrame):
+    """Validate and normalize raw predictors before model inference."""
+
     frame = frame.copy()
+
     frame.columns = [canonical(c) for c in frame.columns]
+
     if frame.columns.duplicated().any():
         raise ValueError("Tên cột bị trùng sau khi chuẩn hóa.")
-    missing = [c for c in reference.columns if c not in frame]
+
+    missing = [c for c in reference.columns if c not in frame.columns]
+
     if missing:
         raise ValueError("Thiếu cột: " + ", ".join(missing))
+
     if frame.empty:
         raise ValueError("CSV không có dòng dữ liệu.")
+
+    # Retain only raw predictors in their original order.
+    # Identifiers, targets and extra columns are excluded.
+
     frame = frame.loc[:, reference.columns].copy()
-    for c in reference:
-        if pd.api.types.is_numeric_dtype(reference[c]):
-            parsed = pd.to_numeric(frame[c], errors="coerce")
-            if (frame[c].notna() & parsed.isna()).any() or np.isinf(parsed).any():
+
+    for c in reference.columns:
+        if c == "ms_subclass":
+            # CSV readers may infer integer-valued categorical
+            # identifiers as either integers or floats.
+
+            parsed = pd.to_numeric(
+                frame[c],
+                errors="coerce",
+            )
+
+            invalid = (
+                (frame[c].notna() & parsed.isna())
+                | np.isinf(parsed)
+                | (parsed.notna() & (parsed % 1 != 0))
+            )
+
+            if invalid.any():
+                raise ValueError(f"Cột {c} chứa mã phân loại không hợp lệ.")
+
+            frame[c] = parsed.map(
+                lambda v: str(int(v)) if pd.notna(v) else np.nan
+            ).astype(object)
+
+        elif pd.api.types.is_numeric_dtype(reference[c]):
+            parsed = pd.to_numeric(
+                frame[c],
+                errors="coerce",
+            )
+
+            invalid = (frame[c].notna() & parsed.isna()) | np.isinf(parsed)
+
+            if invalid.any():
                 raise ValueError(f"Cột {c} chứa giá trị số không hợp lệ.")
+
             frame[c] = parsed.astype(float)
+
         else:
-            frame[c] = frame[c].map(lambda v: str(v) if pd.notna(v) else np.nan).astype(object)
+            frame[c] = (
+                frame[c].map(lambda v: str(v) if pd.notna(v) else np.nan).astype(object)
+            )
+
     return frame
